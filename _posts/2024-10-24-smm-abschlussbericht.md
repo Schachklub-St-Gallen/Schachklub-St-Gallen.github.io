@@ -17,7 +17,7 @@ Tribschen, welches die Direktbegegnung gegen St. Gallen 1 gewonnen hat, steigt s
 
 #### Schlusstabelle der NLB, Gruppe Ost
 
-{% include smm/2024/sg1/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2024 team=1 ueberschrift=false %}
 
 _[St. Gallen 1](/smm/2024/sg1) landet auf dem 2. Platz in der NLB._
 
@@ -29,19 +29,19 @@ Liga ab.
 
 #### Schlusstabelle der 2. Liga, Gruppe Ost 1
 
-{% include smm/2024/sg2/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2024 team=2 ueberschrift=false %}
 
 _[St. Gallen 2](/smm/2024/sg2) landet auf dem 7. Platz in der 2. Liga und steigt in die 3. Liga ab._
 
 #### Schlusstabelle der 3. Liga, Gruppe Ost 1
 
-{% include smm/2024/sg3/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2024 team=3 ueberschrift=false %}
 
 _[St. Gallen 3](/smm/2024/sg3) landet auf dem 7. Platz in der 3. Liga und steigt in die 4. Liga ab._
 
 #### Schlusstabelle der 3. Liga, Gruppe Ost 2
 
-{% include smm/2024/sg4/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2024 team=4 ueberschrift=false %}
 
 _[St. Gallen 4](/smm/2024/sg4) landet auf dem 7. Platz in der 3. Liga und steigt in die 4. Liga ab._
 

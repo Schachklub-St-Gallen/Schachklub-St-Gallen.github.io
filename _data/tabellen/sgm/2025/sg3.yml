@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2025/3RL/N
+schluss: true
+teams:
+  - rang: 1
+    club: "Schaffhausen Munot 4"
+    mp: 12
+    ep: 18
+  - rang: 2
+    club: "Bodan 3"
+    mp: 11
+    ep: 18.5
+  - rang: 3
+    club: "Frauenfeld 2"
+    mp: 9
+    ep: 17
+  - rang: 4
+    club: "St. Gallen 3"
+    mp: 6
+    ep: 12
+  - rang: 5
+    club: "Uzwil 1"
+    mp: 6
+    ep: 11.5
+  - rang: 6
+    club: "Weinfelden 1"
+    mp: 4
+    ep: 12.5
+  - rang: 7
+    club: "SG Winterthur 7"
+    mp: 4
+    ep: 12
+  - rang: 8
+    club: "Wil 1"
+    mp: 4
+    ep: 10.5

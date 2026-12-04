@@ -18,9 +18,7 @@ St. Gallen 2 spielt in der Saison 2026 in der
 {% include swisschess-resultate.html wettbewerb="sgm" jahr=2026 liga="1RL" gruppe="D" text="1. Regionalliga, Zone D" %} unter Teamcaptain
 Frank Wittenbrock.
 
-## Zwischentabelle
-
-{% include sgm/2026/sg2/tabelle.html %}
+{% include tabelle.html wettbewerb="sgm" jahr=2026 team=2 %}
 
 ## 7. Runde - 07. März 2026
 

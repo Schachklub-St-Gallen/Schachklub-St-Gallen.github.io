@@ -18,9 +18,7 @@ St. Gallen 4 spielte in der Saison 2023 in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2023 liga="4" gruppe="O2" text="4. Liga, Gruppe Ost 2" %}
 unter Teamcaptain Lorenz Markus. St. Gallen 4 belegte den 1. Platz und steigt damit in die 3. Liga auf.
 
-## Schlusstabelle
-
-{% include smm/2023/sg4/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2023 team=4 %}
 
 _Rang 1 und Rang 2 steigen direkt auf._
 

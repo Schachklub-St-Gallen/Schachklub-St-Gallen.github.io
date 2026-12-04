@@ -18,9 +18,7 @@ St. Gallen 3 spielt in der Saison 2026 in der
 {% include swisschess-resultate.html wettbewerb="sgm" jahr=2026 liga="3RL" gruppe="T" text="3. Regionalliga, Zone T" %} unter Teamcaptain
 Livio Ciardo.
 
-## Zwischentabelle
-
-{% include sgm/2026/sg3/tabelle.html %}
+{% include tabelle.html wettbewerb="sgm" jahr=2026 team=3 %}
 
 ## 7. Runde - 07. März 2026
 

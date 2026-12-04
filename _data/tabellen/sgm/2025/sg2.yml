@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2025/2RL/H
+schluss: true
+teams:
+  - rang: 1
+    club: "St. Gallen 2"
+    mp: 11
+    ep: 24
+  - rang: 2
+    club: "Thal und Umgebung 1"
+    mp: 11
+    ep: 23
+  - rang: 3
+    club: "Rheintal 1"
+    mp: 9
+    ep: 21.5
+  - rang: 4
+    club: "Romanshorn 1"
+    mp: 9
+    ep: 20.5
+  - rang: 5
+    club: "Gonzen 2"
+    mp: 7
+    ep: 16.5
+  - rang: 6
+    club: "Chur 2"
+    mp: 4
+    ep: 15
+  - rang: 7
+    club: "Flawil 1"
+    mp: 4
+    ep: 11.5
+  - rang: 8
+    club: "SG Winterthur 6"
+    mp: 0
+    ep: 8

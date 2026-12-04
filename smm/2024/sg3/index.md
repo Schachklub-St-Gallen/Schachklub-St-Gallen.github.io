@@ -18,9 +18,7 @@ St. Gallen 3 spielte in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2024 liga="3" gruppe="O1" text="3. Liga, Gruppe Ost 1" %} unter Teamcaptain
 Ludwig Sapulowitsch. Die Mannschaft belegte den 7. Rang und steigt in die 4. Liga ab.
 
-## Schlusstabelle
-
-{% include smm/2024/sg3/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2024 team=3 %}
 
 _Rang 1 und Rang 2 qualifizieren sich für Aufstiegsspiele. Rang 7 steigt direkt ab._
 

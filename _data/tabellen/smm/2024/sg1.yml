@@ -1,0 +1,44 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2024/NLB/O
+schluss: true
+teams:
+  - rang: 1
+    club: "Tribschen 1"
+    mp: 16
+    ep: 45.5
+  - rang: 2
+    club: "St. Gallen 1"
+    mp: 12
+    ep: 40
+  - rang: 3
+    club: "Winterthur 2"
+    mp: 11
+    ep: 37
+  - rang: 4
+    club: "Trubschachen 1"
+    mp: 10
+    ep: 37
+  - rang: 5
+    club: "Glarus 1"
+    mp: 9
+    ep: 40.5
+  - rang: 6
+    club: "Olten 1"
+    mp: 8
+    ep: 35.5
+  - rang: 7
+    club: "Zürich 2"
+    mp: 8
+    ep: 35
+  - rang: 8
+    club: "Nimzowitsch 1"
+    mp: 7
+    ep: 33.5
+  - rang: 9
+    club: "Wettswil 1"
+    mp: 5
+    ep: 30
+  - rang: 10
+    club: "Uzwil 1"
+    mp: 4
+    ep: 26

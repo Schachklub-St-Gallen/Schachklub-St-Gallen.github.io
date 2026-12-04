@@ -1,0 +1,44 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2025/NLB/O
+schluss: true
+teams:
+  - rang: 1
+    club: "Bodan 1"
+    mp: 13
+    ep: 43
+  - rang: 2
+    club: "Swisschess Academy 1"
+    mp: 13
+    ep: 42
+  - rang: 3
+    club: "Nimzowitsch 1"
+    mp: 12
+    ep: 39
+  - rang: 3
+    club: "Winterthur 2"
+    mp: 12
+    ep: 39
+  - rang: 5
+    club: "Réti 2"
+    mp: 10
+    ep: 37
+  - rang: 6
+    club: "Trubschachen 1"
+    mp: 10
+    ep: 36
+  - rang: 7
+    club: "St. Gallen 1"
+    mp: 7
+    ep: 33.5
+  - rang: 8
+    club: "Olten 1"
+    mp: 7
+    ep: 31.5
+  - rang: 9
+    club: "Glarus 1"
+    mp: 6
+    ep: 36.5
+  - rang: 10
+    club: "Zürich 2"
+    mp: -1
+    ep: 22.5

@@ -18,9 +18,7 @@ St. Gallen 4 spielte in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2024 liga="3" gruppe="O2" text="3. Liga, Gruppe Ost 2" %}
 unter Teamcaptain Lorenz Markus. Die Mannschaft belegte den 7. Rang und steigt in die 4. Liga ab.
 
-## Schlusstabelle
-
-{% include smm/2024/sg4/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2024 team=4 %}
 
 _Rang 1 und Rang 2 qualifizieren sich für Aufstiegsspiele. Rang 7 und 8 steigen direkt ab._
 

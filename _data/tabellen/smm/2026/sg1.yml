@@ -1,0 +1,40 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2026/NLB/O
+schluss: true
+teams:
+  - rang: 1
+    club: "Swisschess Academy 1"
+    mp: 14
+    ep: 38.5
+  - rang: 2
+    club: "Mendrisio 1"
+    mp: 13
+    ep: 44.5
+  - rang: 3
+    club: "Tribschen 1"
+    mp: 11
+    ep: 34.5
+  - rang: 4
+    club: "Nimzowitsch 1"
+    mp: 9
+    ep: 32
+  - rang: 5
+    club: "Réti 2"
+    mp: 7
+    ep: 34
+  - rang: 6
+    club: "St. Gallen 1"
+    mp: 7
+    ep: 25.5
+  - rang: 7
+    club: "Winterthur 2"
+    mp: 4
+    ep: 27.5
+  - rang: 8
+    club: "Wollishofen 2"
+    mp: 4
+    ep: 26.5
+  - rang: 9
+    club: "Glarus 1"
+    mp: 3
+    ep: 25

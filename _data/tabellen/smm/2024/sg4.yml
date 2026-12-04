@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2024/3/O2
+schluss: true
+teams:
+  - rang: 1
+    club: "Rapperswil-Jona 2"
+    mp: 12
+    ep: 27.5
+  - rang: 2
+    club: "Glarus 2"
+    mp: 11
+    ep: 28
+  - rang: 3
+    club: "Rheintal 1"
+    mp: 9
+    ep: 24
+  - rang: 4
+    club: "Buchs 1"
+    mp: 8
+    ep: 22
+  - rang: 5
+    club: "Herrliberg 1"
+    mp: 5
+    ep: 19.5
+  - rang: 6
+    club: "Chur 2"
+    mp: 5
+    ep: 17.5
+  - rang: 7
+    club: "St. Gallen 4"
+    mp: 4
+    ep: 13.5
+  - rang: 8
+    club: "Winterthur 6"
+    mp: 2
+    ep: 15

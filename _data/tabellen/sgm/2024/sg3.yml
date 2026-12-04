@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2024/3RL/O
+schluss: true
+teams:
+  - rang: 1
+    club: "Aadorf 1"
+    mp: 12
+    ep: 21
+  - rang: 2
+    club: "St. Gallen 3"
+    mp: 11
+    ep: 19.5
+  - rang: 3
+    club: "Uzwil 1"
+    mp: 9
+    ep: 15.5
+  - rang: 4
+    club: "Frauenfeld 2"
+    mp: 7
+    ep: 11.5
+  - rang: 5
+    club: "Schaffhausen Munot 2"
+    mp: 6
+    ep: 14
+  - rang: 6
+    club: "Flawil 2"
+    mp: 5
+    ep: 11.5
+  - rang: 7
+    club: "Romanshorn 2"
+    mp: 4
+    ep: 8.5
+  - rang: 8
+    club: "Degersheim 1"
+    mp: 2
+    ep: 10.5

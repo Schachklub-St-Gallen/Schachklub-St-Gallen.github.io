@@ -18,9 +18,7 @@ St. Gallen 2 spielte in der Saison 2024 in der
 {% include swisschess-resultate.html wettbewerb="sgm" jahr=2024 liga="1RL" gruppe="D" text="1. Regionalliga, Zone D" %}
 unter Teamcaptain Frank Wittenbrock. Die Mannschaft belegte den 7. Rang und steigt in die 2. Regionalliga ab.
 
-## Schlusstabelle
-
-{% include sgm/2024/sg2/tabelle.html %}
+{% include tabelle.html wettbewerb="sgm" jahr=2024 team=2 %}
 
 _Schlusstabelle nach der 7. Runde. Rang 1 qualifiziert sich für Aufstiegsspiele. Rang 7 steigt direkt ab._
 

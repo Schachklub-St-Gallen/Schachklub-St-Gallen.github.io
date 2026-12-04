@@ -19,9 +19,7 @@ St. Gallen 2 spielt in der
 Jan Frei. St. Gallen 2 beendet die Saison auf dem 1. Rang mit 7 Siegen aus 7 Spielen, gewinnt das Aufstiegsspiel,
 und spielt in der nächsten Saison wieder in der 2. Liga.
 
-## Schlusstabelle
-
-{% include smm/2025/sg2/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2025 team=2 %}
 
 _Rang 1 und Rang 2 qualifizieren sich für Aufstiegsspiele. Rang 7 und 8 steigen direkt ab._
 

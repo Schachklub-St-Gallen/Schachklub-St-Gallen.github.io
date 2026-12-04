@@ -18,9 +18,7 @@ St. Gallen 4 spielt in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2025 liga="4" gruppe="O3" text="4. Liga, Gruppe Ost 3" %} unter
 Teamcaptain Jan Fecker. Die Mannschaft beendet die Saison auf dem 2. Rang und steigt damit direkt in die 3. Liga auf.
 
-## Schlusstabelle
-
-{% include smm/2025/sg4/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2025 team=4 %}
 
 _Rang 1 und Rang 2 steigen direkt in die 3. Liga auf._
 

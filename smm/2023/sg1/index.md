@@ -19,9 +19,7 @@ St. Gallen 1 spielte in der Saison 2023 in der
 unter Teamcaptain Roman Schmuki. Da St. Gallen 1 das Aufstiegsspiel gegen Wollishofen gewonnen hat, spielt St. Gallen 1
 in der Saison 2024 in der NLB.
 
-## Schlusstabelle
-
-{% include smm/2023/sg1/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2023 team=1 %}
 
 _Rang 1 und Rang 2 qualifizieren sich für Aufstiegsspiele. Rang 7 und 8 steigen direkt ab._
 

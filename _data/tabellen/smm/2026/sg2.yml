@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2026/2/O1
+schluss: true
+teams:
+  - rang: 1
+    club: "Uzwil 2"
+    mp: 12
+    ep: 28.5
+  - rang: 2
+    club: "Triesen 1"
+    mp: 11
+    ep: 30
+  - rang: 3
+    club: "St. Gallen 2"
+    mp: 9
+    ep: 21.5
+  - rang: 4
+    club: "Flawil 1"
+    mp: 7
+    ep: 23.5
+  - rang: 5
+    club: "Bodan 2"
+    mp: 6
+    ep: 20.5
+  - rang: 6
+    club: "Rapperswil-Jona 1"
+    mp: 6
+    ep: 18.5
+  - rang: 7
+    club: "Gonzen 1"
+    mp: 2
+    ep: 15
+  - rang: 8
+    club: "Rheintal 1"
+    mp: 2
+    ep: 10.5

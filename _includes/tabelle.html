@@ -1,0 +1,39 @@
+{%- comment -%}
+The Zwischentabelle of a team's group, or its Schlusstabelle once the group's last round is played,
+with its heading. Data: _data/tabellen/<wettbewerb>/<jahr>/sg<team>.yml, written by script/tabellen
+(never by hand). Params: wettbewerb (smm|sgm), jahr (season year), team (1, 2, ...),
+ueberschrift=false to leave out the heading (for posts that set their own).
+Quote wettbewerb: unquoted, Liquid reads it as a variable.
+Missing data renders a link to a missing anchor, which fails the htmlproofer check.
+{%- endcomment -%}
+{%- assign jahr = include.jahr | append: "" -%}
+{%- assign sg = "sg" | append: include.team -%}
+{%- assign tabelle = site.data.tabellen[include.wettbewerb][jahr][sg] -%}
+{%- assign stgallen = "St. Gallen " | append: include.team -%}
+{%- if tabelle and tabelle.teams %}
+{%- unless include.ueberschrift == false %}
+## {% if tabelle.schluss %}Schlusstabelle{% else %}Zwischentabelle{% endif %}
+{%- endunless %}
+
+<table class="resulttable table table-striped table-hover table-condensed">
+    <tbody>
+    <tr>
+        <th align="center">Rang</th>
+        <th align="center">Club</th>
+        <th align="center">MP</th>
+        <th align="center">EP</th>
+    </tr>
+    {%- for t in tabelle.teams %}
+    {%- assign ep = t.ep | floor %}
+    <tr>
+        <td align="right">{{ t.rang }}.</td>
+        <td align="left">{% if t.club == stgallen %}<b>{{ t.club }}</b>{% else %}{{ t.club }}{% endif %}</td>
+        <td align="right">{{ t.mp }}</td>
+        <td align="right">{% if t.ep == ep %}{{ ep }}{% elsif ep == 0 %}½{% else %}{{ ep }}½{% endif %}</td>
+    </tr>
+    {%- endfor %}
+    </tbody>
+</table>
+{%- else -%}
+<a href="#tabelle-fehlt">Tabelle fehlt: script/tabellen ausführen</a>
+{%- endif -%}

@@ -18,9 +18,7 @@ St. Gallen 4 spielt in der Saison 2026 in der
 {% include swisschess-resultate.html wettbewerb="sgm" jahr=2026 liga="3RL" gruppe="S" text="3. Regionalliga, Zone S" %} unter Teamcaptain
 Jan Fecker.
 
-## Zwischentabelle
-
-{% include sgm/2026/sg4/tabelle.html %}
+{% include tabelle.html wettbewerb="sgm" jahr=2026 team=4 %}
 
 ## 7. Runde - 07. März 2026
 

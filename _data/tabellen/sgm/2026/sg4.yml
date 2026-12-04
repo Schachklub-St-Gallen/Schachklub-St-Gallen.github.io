@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2026/3RL/S
+schluss: true
+teams:
+  - rang: 1
+    club: "Sprengschach Wil 3"
+    mp: 14
+    ep: 24.5
+  - rang: 2
+    club: "Flawil 1"
+    mp: 10
+    ep: 17
+  - rang: 3
+    club: "St. Gallen 4"
+    mp: 8
+    ep: 17.5
+  - rang: 4
+    club: "Wil 1"
+    mp: 5
+    ep: 12
+  - rang: 5
+    club: "Triesen 3"
+    mp: 5
+    ep: 11.5
+  - rang: 6
+    club: "Degersheim 1"
+    mp: 4
+    ep: 11
+  - rang: 7
+    club: "Romanshorn 2"
+    mp: 4
+    ep: 9
+  - rang: 8
+    club: "March-Höfe 2"
+    mp: 3
+    ep: 9.5

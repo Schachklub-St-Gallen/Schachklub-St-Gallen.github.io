@@ -32,3 +32,10 @@ A single round-robin group within a **Liga**. The **SGM** calls it a "Zone" in p
 
 **Runde**:
 One match day of a **Gruppe**. Every **Mannschaft** in the group plays one match against another.
+
+**Zwischentabelle**:
+The standings of a **Gruppe** while its **Saison** is still being played: each club team's rank, match points (MP) and board points (EP).
+_Avoid_: Rangliste (used for club tournaments), Tabelle alone
+
+**Schlusstabelle**:
+The **Zwischentabelle** of a **Gruppe** after its last **Runde**.

@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2025/2BL/B
+schluss: true
+teams:
+  - rang: 1
+    club: "Sprengschach Wil 1"
+    mp: 13
+    ep: 36.5
+  - rang: 2
+    club: "SG Zürich 1"
+    mp: 10
+    ep: 37
+  - rang: 3
+    club: "St. Gallen 1"
+    mp: 9
+    ep: 32
+  - rang: 4
+    club: "Nimzowitsch 1"
+    mp: 8
+    ep: 28
+  - rang: 5
+    club: "Triesen 1"
+    mp: 5
+    ep: 26
+  - rang: 6
+    club: "Tribschen 1"
+    mp: 5
+    ep: 24
+  - rang: 7
+    club: "SG Winterthur 2"
+    mp: 4
+    ep: 24.5
+  - rang: 8
+    club: "Zug 1"
+    mp: 2
+    ep: 16

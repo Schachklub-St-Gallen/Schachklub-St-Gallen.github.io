@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2026/1RL/D
+schluss: true
+teams:
+  - rang: 1
+    club: "Réti 2"
+    mp: 12
+    ep: 26.5
+  - rang: 2
+    club: "Rapperswil-Jona 1"
+    mp: 10
+    ep: 22.5
+  - rang: 3
+    club: "St. Gallen 2"
+    mp: 8
+    ep: 25
+  - rang: 4
+    club: "Pfäffikon 1"
+    mp: 8
+    ep: 23.5
+  - rang: 5
+    club: "Chur 1"
+    mp: 6
+    ep: 18.5
+  - rang: 6
+    club: "Frauenfeld 1"
+    mp: 5
+    ep: 19.5
+  - rang: 7
+    club: "Gonzen 1"
+    mp: 4
+    ep: 17
+  - rang: 8
+    club: "Nimzowitsch 2"
+    mp: 3
+    ep: 15.5

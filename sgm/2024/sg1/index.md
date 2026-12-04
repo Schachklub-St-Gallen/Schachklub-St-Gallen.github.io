@@ -19,9 +19,7 @@ St. Gallen 1 spielte in der Saison 2024 in der
 unter Teamcaptain Noah Fecker. St. Gallen 1 belegte den 4. Platz und damit das Mittelfeld. In der nächsten Saison wird
 das Team erneut in der 2. Bundesliga antreten.
 
-## Schlusstabelle
-
-{% include sgm/2024/sg1/tabelle.html %}
+{% include tabelle.html wettbewerb="sgm" jahr=2024 team=1 %}
 
 _Schlusstabelle nach der 7. Runde. Rang 1 qualifiziert sich für Aufstiegsspiele. Rang 8 steigt direkt ab._
 

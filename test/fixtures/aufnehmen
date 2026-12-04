@@ -1,0 +1,63 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Record a swisschess.ch group page as a test fixture for test/tabellen_test.rb.
+#   test/fixtures/aufnehmen <wettbewerb>/<jahr>/<liga>/<gruppe> <name>
+#   e.g. test/fixtures/aufnehmen sgm/2027/2BL/B sgm-laufend
+# writes test/fixtures/<name>.html.
+#
+# The fixture keeps the page's __NUXT_DATA__ in its original encoding (devalue: a flat array whose
+# objects refer to other entries by index), so the tests exercise the script's decoding.
+# Only what script/tabellen reads survives: the group (ssb_group-*) and the season list
+# (ssb_tournament-seasons-*), without the parts it ignores (WEGLASSEN). Every other entry
+# (Instagram posts, banner, player stats, ...) is replaced by 0 at its index, which keeps
+# all indices valid and the file small.
+# Re-record the fixtures when swisschess changes its page format and the script is adapted.
+
+require "json"
+require "net/http"
+require "uri"
+
+WEGLASSEN = %w[board_results stats groups translations].freeze
+
+abort "usage: test/fixtures/aufnehmen <wettbewerb>/<jahr>/<liga>/<gruppe> <name>" unless ARGV.size == 2
+pfad, name = ARGV
+url = "https://swisschess.ch/de/t/#{pfad}"
+antwort = Net::HTTP.get_response(URI(url))
+abort "#{url}: HTTP #{antwort.code}" unless antwort.is_a?(Net::HTTPSuccess)
+
+roh = antwort.body.force_encoding("UTF-8")[%r{<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>}m, 1] or
+  abort "#{url}: kein __NUXT_DATA__"
+flach = JSON.parse(roh)
+
+behalten = {}
+besuchen = lambda do |i|
+  return if !i.is_a?(Integer) || i.negative? || behalten[i]
+
+  behalten[i] = true
+  wert = flach[i]
+  case wert
+  when Hash
+    schluessel = if wert.key?("data") && wert.key?("state") then ["data"]
+                 elsif wert.keys.any? { |k| k.start_with?("ssb_") }
+                   wert.keys.grep(/\Assb_(group-|tournament-seasons-)/)
+                 else wert.keys - WEGLASSEN
+                 end
+    schluessel.each { |k| besuchen.(wert[k]) }
+  when Array
+    if wert[0].is_a?(String)
+      besuchen.(wert[1]) if %w[Reactive ShallowReactive Ref ShallowRef].include?(wert[0])
+    else
+      wert.each { |v| besuchen.(v) }
+    end
+  end
+end
+besuchen.(0)
+
+klein = flach.each_with_index.map { |wert, i| behalten[i] ? wert : 0 }
+datei = File.join(__dir__, "#{name}.html")
+File.write(datei, <<~HTML)
+  <!-- #{url}, aufgenommen #{Time.now.strftime("%Y-%m-%d")} mit test/fixtures/aufnehmen -->
+  <script type="application/json" data-nuxt-data="nuxt-app" data-ssr="true" id="__NUXT_DATA__">#{JSON.generate(klein)}</script>
+HTML
+puts "#{datei}: #{File.size(datei)} Bytes"

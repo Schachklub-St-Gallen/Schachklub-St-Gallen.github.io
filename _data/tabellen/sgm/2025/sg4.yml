@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2025/3RL/O
+schluss: true
+teams:
+  - rang: 1
+    club: "Sprengschach Wil 3"
+    mp: 12
+    ep: 20
+  - rang: 2
+    club: "SV March-Höfe 1"
+    mp: 11
+    ep: 19.5
+  - rang: 3
+    club: "Flawil 2"
+    mp: 8
+    ep: 16
+  - rang: 4
+    club: "Toggenburg 2"
+    mp: 7
+    ep: 12.5
+  - rang: 5
+    club: "St. Gallen 4"
+    mp: 6
+    ep: 14
+  - rang: 6
+    club: "Degersheim 1"
+    mp: 5
+    ep: 13
+  - rang: 7
+    club: "Triesen 3"
+    mp: 4
+    ep: 9
+  - rang: 8
+    club: "Romanshorn 2"
+    mp: 3
+    ep: 8
