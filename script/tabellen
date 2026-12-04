@@ -11,9 +11,23 @@
 # A table becomes a Schlusstabelle once every pairing of the group's schedule has a result;
 # after that the script leaves it alone unless --alle is given.
 #
-# swisschess.ch has no public API (cms.swisschess.ch answers 403). The script reads the standings
-# from the __NUXT_DATA__ JSON embedded in the group page. If swisschess changes its frontend,
-# the script fails loudly instead of writing a wrong table.
+# swisschess.ch data: there is no public API. The site is a Nuxt app over a Directus CMS
+# (cms.swisschess.ch), whose REST API answers 403 without the site's server-side token; the HTML
+# sends no CORS headers. Each group page (https://swisschess.ch/de/t/<wettbewerb>/<jahr>/<liga>/<gruppe>)
+# embeds its data in <script id="__NUXT_DATA__">, encoded with devalue: a flat JSON array whose
+# objects and arrays refer to other entries by index, with ["Reactive", i]-style wrappers.
+# Under data, the script reads:
+#   ssb_group-<id>-detail          [{ranking_json: [{rank, name, rounds, team_points, player_points}]}]
+#                                  (team_points = MP, player_points = EP; a bye is a team "spielfrei")
+#   ssb_group-<id>                 the season's pairings, published in advance:
+#                                  [{round: {title}, team_home, team_guest, game_results}]
+#                                  (a bye has one team; game_results stays [] until played)
+#   ssb_tournament-seasons-<w>     [{season, leagues: [{short, title, groups: [{short, title}]}]}]
+#                                  (a new season can be listed before its leagues exist)
+# The liga/gruppe codes of the group URLs (and of swisschess-resultate.html) are the leagues' and
+# groups' short in that season list; they are assigned per season. If swisschess changes this structure, the script fails loudly instead
+# of writing a wrong table: adapt it, re-record the fixtures (test/fixtures/aufnehmen) and run
+# ruby test/tabellen_test.rb.
 # It also fails if a group URL redirects (swisschess sends an unknown group to another group)
 # or if the group's standings do not list the page's team ("St. Gallen <N>").
 # It also fails if swisschess lists a season that has no pages here yet (create it first, issue #24),
@@ -138,17 +152,28 @@ def schluss?(datei)
   File.exist?(datei) && File.read(datei).match?(/^schluss: true$/)
 end
 
-def aktualisieren(team)
-  state = nuxt_state(holen(team.url), team.url)
+# The table of one team's group, from the group page's state: the standings and whether
+# the group is complete.
+def auswerten(state, team)
   ranking = rangliste(state, team.url)
   unless ranking.any? { |t| t["name"] == team.name }
     raise Fehler, "#{team.url}: #{team.name} fehlt in der Rangliste (#{ranking.map { |t| t["name"] }.join(", ")}): " \
                   "falscher liga- oder gruppe-Code?"
   end
   runden = paarungen(state, team.url).group_by { |m| m["round"]["title"] }
-  gespielt = runden.count { |_, ms| ms.any? { |m| !m["game_results"].to_a.empty? } }
-  schluss = runden.values.flatten.all? { |m| !m["game_results"].to_a.empty? }
-  inhalt = yaml(team, ranking, schluss)
+  gespielt = ->(m) { !m["game_results"].to_a.empty? }
+  {
+    ranking: ranking,
+    runden: runden.size,
+    gespielt: runden.count { |_, ms| ms.any?(&gespielt) },
+    schluss: runden.values.flatten.all?(&gespielt)
+  }
+end
+
+def aktualisieren(team)
+  state = nuxt_state(holen(team.url), team.url)
+  tabelle = auswerten(state, team)
+  inhalt = yaml(team, tabelle[:ranking], tabelle[:schluss])
   alt = File.exist?(team.datei) ? File.read(team.datei) : nil
   status = if alt == inhalt then "unverändert"
            else
@@ -156,17 +181,19 @@ def aktualisieren(team)
              File.write(team.datei, inhalt)
              alt ? "aktualisiert" : "neu"
            end
-  puts "#{team.label}: #{status}, #{gespielt}/#{runden.size} Runden gespielt#{schluss ? ", Schlusstabelle" : ""}"
+  puts "#{team.label}: #{status}, #{tabelle[:gespielt]}/#{tabelle[:runden]} Runden gespielt" \
+       "#{tabelle[:schluss] ? ", Schlusstabelle" : ""}"
   state
 end
 
-def fehlende_saisons(wettbewerb, state, url)
+# Seasons of a wettbewerb that swisschess lists with leagues and that are newer than
+# neueste, the newest season with pages here.
+def fehlende_saisons(wettbewerb, state, url, neueste)
   saisons = state["ssb_tournament-seasons-#{wettbewerb}"]
   unless saisons.is_a?(Array) && saisons.any? { |s| s.is_a?(Hash) && s["season"].is_a?(Integer) }
     raise Fehler, "#{url}: keine Saisonliste (ssb_tournament-seasons-#{wettbewerb}) im erwarteten Format gefunden"
   end
 
-  neueste = Dir.children(File.join(ROOT, wettbewerb)).map(&:to_i).max.to_i
   saisons.filter_map do |s|
     next unless s.is_a?(Hash) && s["leagues"].is_a?(Array) && !s["leagues"].empty?
 
@@ -174,40 +201,44 @@ def fehlende_saisons(wettbewerb, state, url)
   end
 end
 
-alle = ARGV.delete("--alle")
-abort "usage: script/tabellen [--alle]" unless ARGV.empty?
+def main(argv)
+  alle = argv.delete("--alle")
+  abort "usage: script/tabellen [--alle]" unless argv.empty?
 
-begin
-  liste = teams
-rescue Fehler => e
-  abort "script/tabellen: #{e.message}"
-end
+  begin
+    liste = teams
+  rescue Fehler => e
+    abort "script/tabellen: #{e.message}"
+  end
 
-fehler = 0
-states = {}
-fangen = [Fehler, JSON::ParserError, SocketError, Net::OpenTimeout, Net::ReadTimeout, SystemCallError]
-offen = alle ? liste : liste.reject { |t| schluss?(t.datei) }
-puts "Alle Tabellen sind Schlusstabellen." if offen.empty?
-offen.each do |team|
-  state = aktualisieren(team)
-  states[team.wettbewerb] ||= state
-rescue *fangen => e
-  warn "#{team.label}: FEHLER: #{e.message}"
-  fehler += 1
-end
-
-# A season swisschess already lists but that has no pages here: its tables cannot be updated.
-WETTBEWERBE.each do |wettbewerb|
-  neueste = liste.select { |t| t.wettbewerb == wettbewerb }.max_by { |t| [t.jahr, -t.nummer] } or next
-  state = states[wettbewerb] || nuxt_state(holen(neueste.url), neueste.url)
-  fehlende_saisons(wettbewerb, state, neueste.url).each do |jahr|
-    warn "#{wettbewerb.upcase} #{jahr}: FEHLER: swisschess führt diese Saison, aber #{wettbewerb}/#{jahr}/ fehlt " \
-         "(Saison zuerst anlegen, siehe Issue #24)"
+  fehler = 0
+  states = {}
+  fangen = [Fehler, JSON::ParserError, SocketError, Net::OpenTimeout, Net::ReadTimeout, SystemCallError]
+  offen = alle ? liste : liste.reject { |t| schluss?(t.datei) }
+  puts "Alle Tabellen sind Schlusstabellen." if offen.empty?
+  offen.each do |team|
+    state = aktualisieren(team)
+    states[team.wettbewerb] ||= state
+  rescue *fangen => e
+    warn "#{team.label}: FEHLER: #{e.message}"
     fehler += 1
   end
-rescue *fangen => e
-  warn "#{wettbewerb.upcase}: FEHLER: Saisonliste nicht lesbar: #{e.message}"
-  fehler += 1
+
+  # A season swisschess already lists but that has no pages here: its tables cannot be updated.
+  WETTBEWERBE.each do |wettbewerb|
+    neueste = liste.select { |t| t.wettbewerb == wettbewerb }.max_by { |t| [t.jahr, -t.nummer] } or next
+    state = states[wettbewerb] || nuxt_state(holen(neueste.url), neueste.url)
+    fehlende_saisons(wettbewerb, state, neueste.url, neueste.jahr).each do |jahr|
+      warn "#{wettbewerb.upcase} #{jahr}: FEHLER: swisschess führt diese Saison, aber #{wettbewerb}/#{jahr}/ fehlt " \
+           "(Saison zuerst anlegen, siehe Issue #24)"
+      fehler += 1
+    end
+  rescue *fangen => e
+    warn "#{wettbewerb.upcase}: FEHLER: Saisonliste nicht lesbar: #{e.message}"
+    fehler += 1
+  end
+
+  fehler.zero? ? 0 : 1
 end
 
-exit(fehler.zero? ? 0 : 1)
+exit(main(ARGV.dup)) if $PROGRAM_NAME == __FILE__

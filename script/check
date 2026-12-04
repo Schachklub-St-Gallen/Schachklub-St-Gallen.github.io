@@ -6,7 +6,8 @@
 #   script/check --external                build, then also check external links
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
-# Also checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML
+# Also runs the tests in test/ (script/tabellen against recorded swisschess pages),
+# checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML
 # and that no tracked file links to the old adapter.swisschess.ch host,
 # and that the built site has no escaped link targets or raw source in meta descriptions.
 # --external also checks that every swisschess.ch group link reaches its group without a redirect.
@@ -37,6 +38,8 @@ if [[ -z "${CI:-}" ]]; then
   export GEM_HOME="${GEM_HOME:-$HOME/gems}"
   export PATH="$GEM_HOME/bin:$PATH"
 fi
+
+for t in test/*_test.rb; do ruby "$t"; done
 
 ruby -ryaml -e '
   ARGV.each do |f|

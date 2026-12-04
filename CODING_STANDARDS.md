@@ -1,0 +1,8 @@
+# Coding standards
+
+Read during review. Each rule is a judgement call; `script/check` enforces what can be checked mechanically.
+
+1. **Scripts document themselves in their header**: usage, what they read and write, how they fail, exit code (as `script/check` and `script/tabellen` do). Skills and docs point at that header instead of restating it, so a change to the script is a one-place edit.
+2. **Includes document their params in a Liquid comment**, and render a link to a missing anchor when params or data are missing, so htmlproofer fails the build (as `_includes/swisschess-resultate.html` and `_includes/tabelle.html` do).
+3. **Page text, docs and `GLOSSARY.md` itself use the glossary's terms**, never the ones it lists under _Avoid_.
+4. **Generated files are only changed by their generator**: `_data/tabellen/` by `script/tabellen`, `test/fixtures/*.html` by `test/fixtures/aufnehmen`.
