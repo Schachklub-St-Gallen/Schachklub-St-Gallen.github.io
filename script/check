@@ -4,6 +4,7 @@
 #   script/check --external                build, then also check external links
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
+# Also checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML.
 # Exits non-zero on the first failure.
 # BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
 # Outside CI, gems go to ~/gems unless GEM_HOME says otherwise.
@@ -31,6 +32,15 @@ if [[ -z "${CI:-}" ]]; then
   export GEM_HOME="${GEM_HOME:-$HOME/gems}"
   export PATH="$GEM_HOME/bin:$PATH"
 fi
+
+ruby -ryaml -e '
+  ARGV.each do |f|
+    fm = File.read(f)[/\A---\n(.*?)^---$/m, 1] or abort "#{f}: no front matter"
+    YAML.safe_load(fm)
+  rescue Psych::SyntaxError => e
+    abort "#{f}: front matter is not valid YAML: #{e.problem} (quote values containing \": \")"
+  end
+' .claude/skills/*/SKILL.md
 
 ruby_major=$(ruby -e 'print RUBY_VERSION.split(".").first')
 if (( ruby_major < 4 )); then proofer_major=4 proofer_req="~> 4.4"; else proofer_major=5 proofer_req="~> 5.0"; fi

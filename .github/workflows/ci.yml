@@ -14,6 +14,7 @@ jobs:
         env:
           BASEURL: ${{ steps.configure-pages.outputs.base_path }}
         run: script/check
+      # Pages builds from master itself (legacy build), so nothing deploys this artifact.
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
   check-ruby4:
