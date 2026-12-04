@@ -1,0 +1,20 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2025/4/O3
+schluss: true
+teams:
+  - rang: 1
+    club: "Winterthur 7"
+    mp: 10
+    ep: 18.5
+  - rang: 2
+    club: "St. Gallen 4"
+    mp: 10
+    ep: 16.5
+  - rang: 3
+    club: "Romanshorn 2"
+    mp: 4
+    ep: 8
+  - rang: 4
+    club: "Schaffhausen/Munot 3"
+    mp: 0
+    ep: 5

@@ -18,9 +18,7 @@ St. Gallen 1 spielte in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2024 liga="NLB" gruppe="O" text="NLB, Gruppe Ost" %} unter Teamcaptain
 Roman Schmuki. Die Mannschaft belegte den 2. Rang und bleibt in der NLB.
 
-## Schlusstabelle
-
-{% include smm/2024/sg1/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2024 team=1 %}
 
 _Rang 1 steigt in die NLA auf. Rang 9 und 10 steigen direkt ab._
 

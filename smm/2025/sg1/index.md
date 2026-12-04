@@ -18,9 +18,7 @@ St. Gallen 1 spielt in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2025 liga="NLB" gruppe="O" text="NLB, Gruppe Ost" %} unter Teamcaptain
 Roman Schmuki. St. Gallen 1 beendet die Saison auf dem 7. Rang und schafft in Extremis den Verbleib in der NLB.
 
-## Schlusstabelle
-
-{% include smm/2025/sg1/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2025 team=1 %}
 
 _Rang 1 steigt in die NLA auf. Rang 9 und 10 steigen direkt ab._
 

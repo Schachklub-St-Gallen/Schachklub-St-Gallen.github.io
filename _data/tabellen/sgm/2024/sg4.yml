@@ -1,0 +1,32 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2024/3RL/P
+schluss: true
+teams:
+  - rang: 1
+    club: "Gonzen 2"
+    mp: 11
+    ep: 18.5
+  - rang: 2
+    club: "Rapperswil-Jona 2"
+    mp: 9
+    ep: 15
+  - rang: 3
+    club: "St. Gallen 4"
+    mp: 8
+    ep: 14.5
+  - rang: 4
+    club: "SV March-Höfe 1"
+    mp: 5
+    ep: 11
+  - rang: 5
+    club: "Toggenburg 1"
+    mp: 5
+    ep: 10
+  - rang: 6
+    club: "Chur 3"
+    mp: 4
+    ep: 10
+  - rang: 7
+    club: "Triesen 2"
+    mp: 0
+    ep: 5

@@ -18,9 +18,7 @@ St. Gallen 2 spielte in der Saison 2023 in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2023 liga="2" gruppe="O1" text="2. Liga, Gruppe Ost 1" %}
 unter Teamcaptain Jan Frei. St. Gallen 2 belegte den 6. Platz und schaffte damit knapp den Ligaerhalt.
 
-## Schlusstabelle
-
-{% include smm/2023/sg2/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2023 team=2 %}
 
 _Rang 1 und Rang 2 qualifizieren sich für Aufstiegsspiele. Rang 7 und 8 steigen direkt ab._
 

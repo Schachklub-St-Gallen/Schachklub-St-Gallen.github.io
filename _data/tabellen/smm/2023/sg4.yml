@@ -1,0 +1,32 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2023/4/O2
+schluss: true
+teams:
+  - rang: 1
+    club: "St. Gallen 4"
+    mp: 10
+    ep: 18
+  - rang: 2
+    club: "Romanshorn 2"
+    mp: 10
+    ep: 15.5
+  - rang: 3
+    club: "Toggenburg 2"
+    mp: 8
+    ep: 14
+  - rang: 4
+    club: "Wil 2"
+    mp: 5
+    ep: 12
+  - rang: 5
+    club: "Flawil 2"
+    mp: 5
+    ep: 11
+  - rang: 6
+    club: "Rapperswil-Jona 3"
+    mp: 2
+    ep: 7.5
+  - rang: 7
+    club: "SprengSchach 4"
+    mp: 1
+    ep: 6

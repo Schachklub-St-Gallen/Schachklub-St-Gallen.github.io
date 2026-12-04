@@ -18,9 +18,7 @@ St. Gallen 1 spielt in der Saison 2026 in der
 {% include swisschess-resultate.html wettbewerb="sgm" jahr=2026 liga="2BL" gruppe="B" text="2. Bundesliga, Zone B" %} unter Teamcaptain Jan
 Fecker.
 
-## Zwischentabelle
-
-{% include sgm/2026/sg1/tabelle.html %}
+{% include tabelle.html wettbewerb="sgm" jahr=2026 team=1 %}
 
 ## 7. Runde - 07. März 2026
 

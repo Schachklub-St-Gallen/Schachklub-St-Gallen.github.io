@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2023/1/O
+schluss: true
+teams:
+  - rang: 1
+    club: "Zürich 2"
+    mp: 12
+    ep: 34.5
+  - rang: 2
+    club: "St. Gallen 1"
+    mp: 12
+    ep: 31.5
+  - rang: 3
+    club: "Réti 2"
+    mp: 10
+    ep: 34
+  - rang: 4
+    club: "Winterthur 3"
+    mp: 8
+    ep: 28.5
+  - rang: 5
+    club: "SprengSchach 1"
+    mp: 5
+    ep: 27.5
+  - rang: 6
+    club: "Pfäffikon 1"
+    mp: 4
+    ep: 26
+  - rang: 7
+    club: "Chur 1"
+    mp: 4
+    ep: 24
+  - rang: 8
+    club: "Flawil 1"
+    mp: 1
+    ep: 18

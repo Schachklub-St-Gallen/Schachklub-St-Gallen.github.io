@@ -18,9 +18,7 @@ St. Gallen 2 spielte in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2024 liga="2" gruppe="O1" text="2. Liga, Gruppe Ost 1" %} unter Teamcaptain
 Jan Frei. Die Mannschaft belegte den 7. Rang und steigt in die 3. Liga ab.
 
-## Schlusstabelle
-
-{% include smm/2024/sg2/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2024 team=2 %}
 
 _Rang 1 und Rang 2 qualifizieren sich für Aufstiegsspiele. Rang 7 und 8 steigen direkt ab._
 

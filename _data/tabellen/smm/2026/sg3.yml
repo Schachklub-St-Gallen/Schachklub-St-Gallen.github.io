@@ -1,0 +1,32 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2026/3/O1
+schluss: true
+teams:
+  - rang: 1
+    club: "Thal 1"
+    mp: 11
+    ep: 27.5
+  - rang: 2
+    club: "Chur 1"
+    mp: 9
+    ep: 23.5
+  - rang: 3
+    club: "Chur 2"
+    mp: 6
+    ep: 16
+  - rang: 4
+    club: "Uzwil 4"
+    mp: 5
+    ep: 17.5
+  - rang: 5
+    club: "Wil 1"
+    mp: 5
+    ep: 15
+  - rang: 6
+    club: "Buchs 1"
+    mp: 3
+    ep: 13.5
+  - rang: 7
+    club: "St. Gallen 3"
+    mp: 3
+    ep: 13

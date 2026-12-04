@@ -18,9 +18,7 @@ St. Gallen 3 spielt in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2026 liga="3" gruppe="O1" text="3. Liga, Gruppe Ost 1" %} unter Teamcaptain
 Jan Fecker. St. Gallen 3 beendet die Saison auf dem 7. Rang.
 
-## Schlusstabelle
-
-{% include smm/2026/sg3/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2026 team=3 %}
 
 ## 7. Runde - 12. September 2026
 

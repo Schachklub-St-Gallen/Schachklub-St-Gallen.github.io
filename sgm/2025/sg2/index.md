@@ -19,9 +19,7 @@ St. Gallen 2 spielte in der Saison 2025 in der
 Frank Wittenbrock. Die Mannschaft belegte den 1. Platz, qualifizierte sich für das Aufstiegsspiel, gewann das
 Aufstiegsspiel und steigt in die 1. Regionalliga auf.
 
-## Schlusstabelle
-
-{% include sgm/2025/sg2/tabelle.html %}
+{% include tabelle.html wettbewerb="sgm" jahr=2025 team=2 %}
 
 _Schlusstabelle nach der 7. Runde. Rang 1 qualifiziert sich für Aufstiegsspiele. Rang 8 steigt direkt ab._
 

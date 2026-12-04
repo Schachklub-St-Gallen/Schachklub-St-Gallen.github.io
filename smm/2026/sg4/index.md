@@ -18,9 +18,7 @@ St. Gallen 4 spielt in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2026 liga="4" gruppe="O1" text="4. Liga, Gruppe Ost 1" %} unter
 Teamcaptain Livio Ciardo. St. Gallen 4 beendet die Saison auf dem 3. Rang.
 
-## Schlusstabelle
-
-{% include smm/2026/sg4/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2026 team=4 %}
 
 ## 7. Runde - 12. September 2026
 

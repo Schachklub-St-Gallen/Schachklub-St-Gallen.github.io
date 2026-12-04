@@ -1,0 +1,32 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2024/3/O1
+schluss: true
+teams:
+  - rang: 1
+    club: "Winterthur 5"
+    mp: 11
+    ep: 22.5
+  - rang: 2
+    club: "Toggenburg 1"
+    mp: 7
+    ep: 20
+  - rang: 3
+    club: "Bodan 3"
+    mp: 7
+    ep: 19
+  - rang: 4
+    club: "Romanshorn 1"
+    mp: 7
+    ep: 18.5
+  - rang: 5
+    club: "Herisau 1"
+    mp: 6
+    ep: 19.5
+  - rang: 6
+    club: "Wil 1"
+    mp: 4
+    ep: 17
+  - rang: 7
+    club: "St. Gallen 3"
+    mp: 0
+    ep: 9.5

@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2026/2BL/B
+schluss: true
+teams:
+  - rang: 1
+    club: "SG Zürich 1"
+    mp: 12
+    ep: 34
+  - rang: 2
+    club: "Tribschen 1"
+    mp: 9
+    ep: 36
+  - rang: 3
+    club: "Bodan 1"
+    mp: 9
+    ep: 26.5
+  - rang: 4
+    club: "Nimzowitsch 1"
+    mp: 7
+    ep: 29
+  - rang: 5
+    club: "Sursee 1"
+    mp: 7
+    ep: 27
+  - rang: 6
+    club: "St. Gallen 1"
+    mp: 6
+    ep: 27
+  - rang: 7
+    club: "SG Winterthur 2"
+    mp: 5
+    ep: 26
+  - rang: 8
+    club: "Triesen 1"
+    mp: 1
+    ep: 18.5

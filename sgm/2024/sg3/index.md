@@ -19,9 +19,7 @@ St. Gallen 3 spielte in der Saison 2024 in der
 unter Teamcaptain Ludwig Sapulowitsch. Die Mannschaft belegte den 2. Platz und verlor das Aufstiegsspiel. Damit bleibt
 sie in der 3. Regionalliga.
 
-## Schlusstabelle
-
-{% include sgm/2024/sg3/tabelle.html %}
+{% include tabelle.html wettbewerb="sgm" jahr=2024 team=3 %}
 
 _Schlusstabelle nach der 7. Runde. Rang 1 qualifiziert sich für Aufstiegsspiele._
 

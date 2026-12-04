@@ -19,9 +19,7 @@ St. Gallen 2 spielt in der
 Teamcaptains Ruedi Gautschi und Marcel Schneider. St. Gallen 2 beendet die Saison auf dem 3. Rang und nimmt an den
 Aufstiegsspielen teil, da Uzwil 2 darauf verzichtet.
 
-## Schlusstabelle
-
-{% include smm/2026/sg2/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2026 team=2 %}
 
 _Rang 1 und Rang 2 qualifizieren sich für die Aufstiegsspiele. Uzwil 2 verzichtet, St. Gallen 2 rückt nach._
 

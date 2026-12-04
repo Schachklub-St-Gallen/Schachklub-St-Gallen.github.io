@@ -1,0 +1,20 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2023/4/O1
+schluss: true
+teams:
+  - rang: 1
+    club: "Romanshorn 1"
+    mp: 12
+    ep: 21
+  - rang: 2
+    club: "St. Gallen 3"
+    mp: 7
+    ep: 15
+  - rang: 3
+    club: "Chur 3"
+    mp: 3
+    ep: 6
+  - rang: 4
+    club: "Triesen 2"
+    mp: 2
+    ep: 6

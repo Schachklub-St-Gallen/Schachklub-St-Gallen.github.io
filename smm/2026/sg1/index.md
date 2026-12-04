@@ -18,9 +18,7 @@ St. Gallen 1 spielt in der
 {% include swisschess-resultate.html wettbewerb="smm" jahr=2026 liga="NLB" gruppe="O" text="NLB, Gruppe Ost" %} unter Teamcaptain
 Toni Thaler. St. Gallen 1 beendet die Saison auf dem 6. Rang.
 
-## Schlusstabelle
-
-{% include smm/2026/sg1/tabelle.html %}
+{% include tabelle.html wettbewerb="smm" jahr=2026 team=1 %}
 
 ## 9. Runde - 04. Oktober 2026
 

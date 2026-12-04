@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2026/3RL/T
+schluss: true
+teams:
+  - rang: 1
+    club: "March-Höfe 1"
+    mp: 13
+    ep: 21
+  - rang: 2
+    club: "Buchs 1"
+    mp: 12
+    ep: 19
+  - rang: 3
+    club: "St. Gallen 3"
+    mp: 10
+    ep: 17.5
+  - rang: 4
+    club: "Triesen 2"
+    mp: 9
+    ep: 17.5
+  - rang: 5
+    club: "Chur 3"
+    mp: 4
+    ep: 13.5
+  - rang: 6
+    club: "Toggenburg 1"
+    mp: 4
+    ep: 13
+  - rang: 7
+    club: "Rapperswil-Jona 3"
+    mp: 2
+    ep: 7.5
+  - rang: 8
+    club: "Triesen 4"
+    mp: 2
+    ep: 3

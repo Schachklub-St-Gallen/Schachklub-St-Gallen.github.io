@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2024/2/O1
+schluss: true
+teams:
+  - rang: 1
+    club: "Bodan 2"
+    mp: 11
+    ep: 24
+  - rang: 2
+    club: "Flawil 1"
+    mp: 10
+    ep: 25.5
+  - rang: 3
+    club: "Triesen 1"
+    mp: 9
+    ep: 23.5
+  - rang: 4
+    club: "Rapperswil-Jona 1"
+    mp: 8
+    ep: 22
+  - rang: 5
+    club: "Gonzen 1"
+    mp: 7
+    ep: 19
+  - rang: 6
+    club: "Chur 1"
+    mp: 5
+    ep: 19
+  - rang: 7
+    club: "St. Gallen 2"
+    mp: 4
+    ep: 17.5
+  - rang: 8
+    club: "Winterthur 4"
+    mp: 2
+    ep: 17.5
