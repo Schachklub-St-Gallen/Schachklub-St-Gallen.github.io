@@ -11,4 +11,4 @@ der [Stadtmeisterschaft](/turniere/stadtmeisterschaft/2026).
 
 ### Anmeldung
 
-**Anmeldungen bitte direkt an Frank Wittenbrock (siehe [Ausschreibung](/turniere/stadtmeisterschaft/2026/Stadtmeisterschaft 2026.pdf){:target="\_blank"}).**
+**Anmeldungen bitte direkt an Frank Wittenbrock (siehe [Ausschreibung](/turniere/stadtmeisterschaft/2026/Stadtmeisterschaft 2026.pdf){:target="_blank"}).**

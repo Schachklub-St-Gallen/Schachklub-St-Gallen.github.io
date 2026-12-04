@@ -5,7 +5,7 @@ subtitle: FM Noah Fecker gewinnt in der dritten Runde und holt damit den ersten 
 ---
 
 Abseits der aktuell ausgetragenen
-[Schachweltmeisterschaft](https://www.chess.com/events/2023-fide-world-chess-championship){:target="\_blank"}
+[Schachweltmeisterschaft](https://www.chess.com/events/2023-fide-world-chess-championship){:target="_blank"}
 zwischen Jan Nepomnjaschtschi und Ding Liren spielt die Schweiz mit einem Herrenteam und Damenteam am
 Mitropa-Cup in Kroatien.
 
@@ -17,13 +17,13 @@ Unter folgenden Links kann man das Turnier mitverfolgen:
 
 - Der Bericht auf
   [Swisschess](https://swisschess.ch/de/news/id-3-runde-im-mitropa-cup-erster-sieg-fuer-die-schweizer-erste-niederlage-fuer-die-schweizerinnen){:
-  target="\_blank"}.
+  target="_blank"}.
 - Die Resultate der Herren auf
-  [Chess-Results](https://chess-results.com/tnr745409.aspx?lan=1&art=0&flag=30){:target="\_blank"}.
+  [Chess-Results](https://chess-results.com/tnr745409.aspx?lan=1&art=0&flag=30){:target="_blank"}.
 - Die Resultate der Damen auf
-  [Chess-Results](https://chess-results.com/tnr745452.aspx?lan=1&art=0&flag=30){:target="\_blank"}.
+  [Chess-Results](https://chess-results.com/tnr745452.aspx?lan=1&art=0&flag=30){:target="_blank"}.
 - Die Partien zum Nachspielen und live mitverfolgen
-  sind [hier](https://hrvatski-sahovski-savez.hr/ftp/mitropacup2023/){:target="\_blank"}.
+  sind [hier](https://hrvatski-sahovski-savez.hr/ftp/mitropacup2023/){:target="_blank"}.
 
 Heute um 15 Uhr geht es weiter mit der vierten Runde!
 

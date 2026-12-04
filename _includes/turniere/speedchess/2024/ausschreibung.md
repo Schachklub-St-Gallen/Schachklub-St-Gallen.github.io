@@ -39,6 +39,6 @@ Es gelten die FIDE-Regeln. Mit der Ausnahme das ein ungültiger Zug sofort verli
 Gallen).
 
 Anmeldeschluss: Jeweils 19:45 Uhr am Turniertag. Wir bitten um Voranmeldung über
-dieses [Formular](https://forms.gle/vepNwcsfe1KvceMv6){:target="\_blank"}.
+dieses [Formular](https://forms.gle/vepNwcsfe1KvceMv6){:target="_blank"}.
 
 ![QR Code](/assets/img/turniere/speedchess/2024/qr-code.png)

@@ -51,18 +51,18 @@ jedoch ist noch jede Menge Kampfgeist und Konzentration vorhanden, einige Spiele
 Partielänge mit den obligatorischen 30 Minuten Pause zufrieden geben, bevor sie bereits zur letzten Runde am Sonntag
 Nachmittag antreten. Bei der darauffolgenden Rangverkündigung holen sich die Pokale:
 
-In der U10 ([chess-results](https://chess-results.com/tnr809168.aspx?lan=1&art=4){:target="\_blank"}):
+In der U10 ([chess-results](https://chess-results.com/tnr809168.aspx?lan=1&art=4){:target="_blank"}):
 
-U10 ([chess-results](https://chess-results.com/tnr809168.aspx?lan=1&art=4){:target="\_blank"}):\
+U10 ([chess-results](https://chess-results.com/tnr809168.aspx?lan=1&art=4){:target="_blank"}):\
 Platz 1: Vivian Varghese / Platz 2: Sahasra Aragonda / Platz 3: Rafa Adnin
 
-U12 ([chess-results](https://chess-results.com/tnr809662.aspx?lan=1&art=4){:target="\_blank"}):\
+U12 ([chess-results](https://chess-results.com/tnr809662.aspx?lan=1&art=4){:target="_blank"}):\
 Platz 1: Dimitri Aeschbacher / Platz: 2 Shreyank Kumar / Platz 3: Marius Neuschild
 
-U14 ([chess-results](https://chess-results.com/tnr809733.aspx?lan=1&art=4){:target="\_blank"}):\
+U14 ([chess-results](https://chess-results.com/tnr809733.aspx?lan=1&art=4){:target="_blank"}):\
 Platz 1: Mihaly Köhalmi-Szabo / Platz 2: Kishan Udipi Kala / Platz 3: Ziad Kanana
 
-U16 ([chess-results](https://chess-results.com/tnr809732.aspx?lan=1&art=4){:target="\_blank"}):\
+U16 ([chess-results](https://chess-results.com/tnr809732.aspx?lan=1&art=4){:target="_blank"}):\
 Platz 1: Johannes Rappazzo / Platz 2: Thierry Breyer / Platz 3: Philippe Breyer
 
 Wir gratulieren den Gewinner:innen ganz herzlich und danken allen Teilnehmer:innen, den Helfer:innen insbesondere auch

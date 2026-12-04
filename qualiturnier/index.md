@@ -12,16 +12,16 @@ _Im Auftrag des Schweizerischen Schachbundes (SSB), organisiert vom Schachklub S
 
 ## Resultate
 
-U10 ([chess-results](https://chess-results.com/tnr809168.aspx?lan=1&art=4){:target="\_blank"}):\
+U10 ([chess-results](https://chess-results.com/tnr809168.aspx?lan=1&art=4){:target="_blank"}):\
 Platz 1: Vivian Varghese / Platz 2: Sahasra Aragonda / Platz 3: Rafa Adnin
 
-U12 ([chess-results](https://chess-results.com/tnr809662.aspx?lan=1&art=4){:target="\_blank"}):\
+U12 ([chess-results](https://chess-results.com/tnr809662.aspx?lan=1&art=4){:target="_blank"}):\
 Platz 1: Dimitri Aeschbacher / Platz 2: Shreyank Kumar / Platz 3: Marius Neuschild
 
-U14 ([chess-results](https://chess-results.com/tnr809733.aspx?lan=1&art=4){:target="\_blank"}):\
+U14 ([chess-results](https://chess-results.com/tnr809733.aspx?lan=1&art=4){:target="_blank"}):\
 Platz 1: Mihaly Köhalmi-Szabo / Platz 2: Kishan Udipi Kala / Platz 3: Ziad Kanana
 
-U16 ([chess-results](https://chess-results.com/tnr809732.aspx?lan=1&art=4){:target="\_blank"}):\
+U16 ([chess-results](https://chess-results.com/tnr809732.aspx?lan=1&art=4){:target="_blank"}):\
 Platz 1: Johannes Rappazzo / Platz 2: Thierry Breyer / Platz 3: Philippe Breyer
 
 
@@ -59,7 +59,7 @@ Remisangebote sind erst ab dem 31. Zug erlaubt.
 
 ### Reglement
 
-Schweizer Meisterschaften U10, U12, U14, U16: Es gelten die FIDE-Regeln sowie das entsprechende Reglement auf [https://swisschess.ch/de/sport/leistungssport/reglemente](https://swisschess.ch/de/sport/leistungssport/reglemente){:target="\_blank"} \
+Schweizer Meisterschaften U10, U12, U14, U16: Es gelten die FIDE-Regeln sowie das entsprechende Reglement auf [https://swisschess.ch/de/sport/leistungssport/reglemente](https://swisschess.ch/de/sport/leistungssport/reglemente){:target="_blank"} \
 Wertung für die CH-Führungsliste, für U14 und U16 zusätzlich FIDE-Wertung. Ein SSB-Code ist für die Teilnahme zwingend notwendig.
 
 ### Preise

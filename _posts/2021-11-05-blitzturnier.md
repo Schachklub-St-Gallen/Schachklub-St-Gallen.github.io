@@ -10,6 +10,6 @@ Halit Rexhepi gewann das Turnier verdient mit 8 von 9 Punkten, gefolgt von Wolfg
 
 {% include turniere/blitzturnier/2021/schlussrangliste.html %}
 
-Äusserst stark performten die Junioren aus der [Schachschule](https://www.schachschule-sg.ch){:target="\_blank"}: Markus Lorenz schaffte es sogar auf den vierten Platz. Auch Miro Settegrana, Robin Löpfe, Ben Bruch und Silas Hurschler fuhren viele Siege gegen auf dem Papier stärkere Spieler ein. Herzliche Gratulation!
+Äusserst stark performten die Junioren aus der [Schachschule](https://www.schachschule-sg.ch){:target="_blank"}: Markus Lorenz schaffte es sogar auf den vierten Platz. Auch Miro Settegrana, Robin Löpfe, Ben Bruch und Silas Hurschler fuhren viele Siege gegen auf dem Papier stärkere Spieler ein. Herzliche Gratulation!
 
 _Jan Frei_

@@ -13,6 +13,6 @@ der [Stadtmeisterschaft](/turniere/stadtmeisterschaft/2024).
 ### Anmeldung
 
 **Zur Anmeldung bitte folgendes Formular
-ausfüllen: [Formular Stadtmeisterschaft 2024](https://forms.gle/w8ai1EabNHSuSdBN9){:target="\_blank"}**
+ausfüllen: [Formular Stadtmeisterschaft 2024](https://forms.gle/w8ai1EabNHSuSdBN9){:target="_blank"}**
 
 _Miguel Garcia_ / _Jan Frei_

@@ -42,10 +42,10 @@ _Frank Wittenbrock_
 <br>
 
 Interview mit Wolfgang zum Thema Geisteslehre:
-[«Kontakt zur geistigen Welt – Wolfgang Eisenbeiss im Gespräch»](https://www.youtube.com/watch?v=P7VJimxuiKg){:target="\_blank"}
+[«Kontakt zur geistigen Welt – Wolfgang Eisenbeiss im Gespräch»](https://www.youtube.com/watch?v=P7VJimxuiKg){:target="_blank"}
 
 Tagblatt-Artikel zu Wolfgangs 80. Geburtstag:
-[«Der Mann, der Schach spricht»](https://www.tagblatt.ch/ostschweiz/stgallen/der-mann-der-schach-spricht-ld.306378){:target="\_blank"}
+[«Der Mann, der Schach spricht»](https://www.tagblatt.ch/ostschweiz/stgallen/der-mann-der-schach-spricht-ld.306378){:target="_blank"}
 
 Schlusstabelle Rapidturnier zu Ehren von Wolfgang Eisenbeiss:
-[Schlusstabelle](/turniere/rapidturnier/2026/01){:target="\_blank"}
+[Schlusstabelle](/turniere/rapidturnier/2026/01){:target="_blank"}

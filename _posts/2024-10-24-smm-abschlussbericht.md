@@ -49,7 +49,7 @@ Alle Tabellen Abschlusstabellen der SMM-Saison findet ihr [hier](/smm/2024/sg1).
 
 Den SMM-Schlussbericht auf Swisschess findet ihr
 [hier](https://swisschess.ch/de/news/smm-tribschen-und-nyon-steigen-in-die-nationalliga-a-auf-wettswil-uzwil-genf-ii-und-sion-absteiger-in-die-1-liga){:
-target="\_blank"}.
+target="_blank"}.
 
 _Jan Frei_
 

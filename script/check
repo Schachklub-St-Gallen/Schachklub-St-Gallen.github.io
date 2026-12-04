@@ -7,7 +7,9 @@
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
 # Also checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML
-# and that no tracked file links to the old adapter.swisschess.ch host.
+# and that no tracked file links to the old adapter.swisschess.ch host,
+# and that the built site has no escaped link targets or raw source in meta descriptions.
+# --external also checks that every swisschess.ch group link reaches its group without a redirect.
 # Exits non-zero on the first failure.
 # BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
 # Outside CI, gems go to ~/gems unless GEM_HOME says otherwise.
@@ -98,7 +100,34 @@ else
   no_external=(--disable-external)
 fi
 
+# kramdown keeps the backslash of {:target="\_blank"}, and target="\_blank" reuses one named tab.
+if grep -rl 'target="\\_blank"' _site; then
+  echo 'script/check: write {:target="_blank"}, without the backslash' >&2
+  exit 1
+fi
+
+# Without subtitle or share-description, the theme takes the description from the unrendered page source.
+if grep -rlE '<meta (name|property)="[a-z:]*description" content="[^"]*(\{%|\]\()' _site; then
+  echo "script/check: these pages' meta description shows raw Liquid or Markdown; give them a share-description" >&2
+  exit 1
+fi
+
 if $external; then
+  # swisschess.ch redirects an unknown group (wrong liga or gruppe code) to another group instead of
+  # answering 404, so htmlproofer passes it: require each group link to answer 200 itself.
+  bad=0
+  while read -r url; do
+    status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url" || true)
+    if [[ "$status" != 200 ]]; then
+      echo "$status $url" >&2
+      bad=1
+    fi
+  done < <(grep -rhoE 'https://swisschess\.ch/[a-z]{2}/t/[^"<> ]+' _site | sort -u)
+  if (( bad )); then
+    echo "script/check: these swisschess group links do not reach their group (302: wrong liga or gruppe code)" >&2
+    exit 1
+  fi
+
   # Only 4xx counts as broken: timeouts and 5xx are usually temporary.
   # 405/429: sites that reject htmlproofer's request method or rate-limit it.
   # lichess.org answers every automated request with 403, though the links work.

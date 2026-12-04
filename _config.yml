@@ -303,6 +303,7 @@ exclude:
   - docs/
   - CLAUDE.md
   - GLOSSARY.md
+  - script/
 
 plugins:
   - jekyll-paginate
