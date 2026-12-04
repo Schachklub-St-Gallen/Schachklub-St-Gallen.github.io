@@ -6,7 +6,8 @@
 #   script/check --external                build, then also check external links
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
-# Also checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML.
+# Also checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML
+# and that no tracked file links to the old adapter.swisschess.ch host.
 # Exits non-zero on the first failure.
 # BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
 # Outside CI, gems go to ~/gems unless GEM_HOME says otherwise.
@@ -43,6 +44,13 @@ ruby -ryaml -e '
     abort "#{f}: front matter is not valid YAML: #{e.problem} (quote values containing \": \")"
   end
 ' .claude/skills/*/SKILL.md
+
+# swisschess results and ratings are linked on swisschess.ch, not on its old adapter host.
+adapter_host='adapter[.]swisschess[.]ch'
+if git grep -nE "$adapter_host" -- . ':!script/check'; then
+  echo "script/check: link to swisschess.ch instead (see _includes/swisschess-resultate.html)" >&2
+  exit 1
+fi
 
 ruby_major=$(ruby -e 'print RUBY_VERSION.split(".").first')
 if (( ruby_major < 4 )); then proofer_major=4 proofer_req="~> 4.4"; else proofer_major=5 proofer_req="~> 5.0"; fi

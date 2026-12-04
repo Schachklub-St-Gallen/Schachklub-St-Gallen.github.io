@@ -48,7 +48,7 @@ _[St. Gallen 4](/smm/2024/sg4) landet auf dem 7. Platz in der 3. Liga und steigt
 Alle Tabellen Abschlusstabellen der SMM-Saison findet ihr [hier](/smm/2024/sg1).
 
 Den SMM-Schlussbericht auf Swisschess findet ihr
-[hier](https://www.swisschess.ch/news-112/smm-tribschen-und-nyon-steigen-in-die-nationalliga-a-auf-wettswil-uzwil-genf-ii-und-sion-absteiger-in-die-1-liga.html){:
+[hier](https://swisschess.ch/de/news/smm-tribschen-und-nyon-steigen-in-die-nationalliga-a-auf-wettswil-uzwil-genf-ii-und-sion-absteiger-in-die-1-liga){:
 target="\_blank"}.
 
 _Jan Frei_

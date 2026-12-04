@@ -15,7 +15,7 @@ subtitle: Alle Informationen zur SGM-Saison 2025
 # St. Gallen 1
 
 St. Gallen 1 spielte in der Saison 2025 in der
-{% include swisschess-resultate.html wettbewerb="sgm" jahr=2025 gruppe=202 liga=2 round=7 text="2. Bundesliga, Zone B" %} unter Teamcaptain Jan
+{% include swisschess-resultate.html wettbewerb="sgm" jahr=2025 liga="2BL" gruppe="B" text="2. Bundesliga, Zone B" %} unter Teamcaptain Jan
 Fecker. Die Mannschaft belegte den 3. Platz und verbleibt in der 2. Bundesliga.
 
 ## Schlusstabelle

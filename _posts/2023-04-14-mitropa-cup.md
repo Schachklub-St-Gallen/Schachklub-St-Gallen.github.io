@@ -16,7 +16,7 @@ beide im Mittelfeld angesiedelt.
 Unter folgenden Links kann man das Turnier mitverfolgen:
 
 - Der Bericht auf
-  [Swisschess](https://www.swisschess.ch/news-112/id-3-runde-im-mitropa-cup-erster-sieg-fuer-die-schweizer-erste-niederlage-fuer-die-schweizerinnen.html){:
+  [Swisschess](https://swisschess.ch/de/news/id-3-runde-im-mitropa-cup-erster-sieg-fuer-die-schweizer-erste-niederlage-fuer-die-schweizerinnen){:
   target="\_blank"}.
 - Die Resultate der Herren auf
   [Chess-Results](https://chess-results.com/tnr745409.aspx?lan=1&art=0&flag=30){:target="\_blank"}.

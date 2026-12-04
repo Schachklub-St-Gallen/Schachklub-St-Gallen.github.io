@@ -2,6 +2,10 @@
 
 The club website: news, tournaments and the club's teams in the Swiss team championships run by the Schweizerischer Schachbund (swisschess).
 
+**swisschess**:
+The Schweizerischer Schachbund's website, swisschess.ch, where **SMM** and **SGM** results and players' ratings are published.
+_Avoid_: adapter (the federation's old results host)
+
 ## Team championships
 
 **SMM**:
