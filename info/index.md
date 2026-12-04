@@ -54,15 +54,14 @@ Fragen:
     - Montag, 17:30 Uhr bis 19:30 Uhr
     - Dienstag, 17:30 Uhr bis 19:30 Uhr
     - Freitag, 16:30 Uhr bis 18:30 Uhr
-- Neue Interessenten bitte vorher [anmelden](https://www.schachschule-sg.ch/jugendschach/anmeldung){:target="_blank"}.
-- Weitere Informationen sind auf der Homepage der [Schachschule](https://www.schachschule-sg.ch/jugendschach/kurse){:
-  target="_blank"} zu finden.
+- Neue Interessenten bitte vorher [anmelden](https://www.schachschule-sg.ch/index.php/kurse#anmeldung){:target="_blank"}.
+- Weitere Informationen sind auf der Homepage der [Schachschule](https://www.schachschule-sg.ch/index.php/kurse){:target="_blank"} zu finden.
 
 ## Schachkurse
 
 - Schachkurse für Erwachsene
 - Donnerstags ab 19:00 Uhr im Schulhaus Tschudiwies
-- Weitere Infos sind auf der Homepage der [Schachschule](https://www.schachschule-sg.ch/erwachsene/kurse){:target="_blank"} zu finden.
+- Weitere Infos sind auf der Homepage der [Schachschule](https://www.schachschule-sg.ch/index.php/kurse){:target="_blank"} zu finden.
 
 ## Jahresbeiträge
 
