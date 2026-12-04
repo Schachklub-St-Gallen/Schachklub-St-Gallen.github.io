@@ -156,16 +156,17 @@ def saison_main(argv)
   ordner = File.join(ROOT, wettbewerb, jahr.to_s)
   abort "script/saison: #{wettbewerb}/#{jahr}/ gibt es schon" if File.exist?(ordner) && !anzeigen
 
-  # Any group page carries the season list; take the newest season's St. Gallen 1.
-  alle = teams.select { |t| t.wettbewerb == wettbewerb }
-  vorher = alle.max_by { |t| [t.jahr, -t.nummer] } or
+  seiten = teams.select { |t| t.wettbewerb == wettbewerb }
+  # quelle: the page whose group page supplies the season list (every group page carries it);
+  # the newest season's St. Gallen 1.
+  quelle = seiten.max_by { |t| [t.jahr, -t.nummer] } or
     abort "script/saison: keine #{wettbewerb.upcase}-Seite, deren Gruppe die Saisonliste liefert"
-  liste = mannschaften(wettbewerb, jahr, ligen(wettbewerb, jahr, nuxt_state(holen(vorher.url), vorher.url), vorher.url)) do |url|
+  liste = mannschaften(wettbewerb, jahr, ligen(wettbewerb, jahr, nuxt_state(holen(quelle.url), quelle.url), quelle.url)) do |url|
     nuxt_state(holen(url), url)
   end
 
   if anzeigen
-    zeilen = vergleich(wettbewerb, jahr, liste, alle.select { |t| t.jahr == jahr })
+    zeilen = vergleich(wettbewerb, jahr, liste, seiten.select { |t| t.jahr == jahr })
     zeilen.each { |zeile, _| puts zeile }
     return zeilen.all? { |_, ok| ok } ? 0 : 1
   end
