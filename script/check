@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
-# Build the site and check its links, exactly as CI does.
+# Build the site into _site and check its links as CI does (.github/workflows/ci.yml).
 #   script/check                           build, then check internal links (CI on every push)
 #   script/check --external                build, then also check external links
-#   script/check --external --skip-build   check external links of the existing _site (weekly workflow)
+#   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
+#                                          .github/workflows/external-links.yml)
+# Exits non-zero on the first failure.
 # BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
+# Outside CI, gems go to ~/gems unless GEM_HOME says otherwise.
+#
+# CI runs Ruby 3.3: appraisal builds the site and html-proofer 4.x checks it.
+# Ruby 4 no longer bundles gems Jekyll needs and breaks appraisal and html-proofer 4.x,
+# so on Ruby 4 the site builds through a temp Gemfile that adds them, without appraisal,
+# and html-proofer 5 checks it. Both find the same internal-link errors.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,32 +27,63 @@ for arg in "$@"; do
   esac
 done
 
+if [[ -z "${CI:-}" ]]; then
+  export GEM_HOME="${GEM_HOME:-$HOME/gems}"
+  export PATH="$GEM_HOME/bin:$PATH"
+fi
+
+ruby_major=$(ruby -e 'print RUBY_VERSION.split(".").first')
+if (( ruby_major < 4 )); then proofer_major=4 proofer_req="~> 4.4"; else proofer_major=5 proofer_req="~> 5.0"; fi
+
 if $build; then
-  bundle check >/dev/null || bundle install
-  bundle exec appraisal install
   printf -- '---\nbaseurl: %s\n' "${BASEURL:-}" > _config_ci.yml
-  JEKYLL_ENV=production bundle exec appraisal jekyll build --future --config _config_ci.yml,_config.yml
+  jekyll_build=(jekyll build --future --config _config_ci.yml,_config.yml)
+  export JEKYLL_ENV=production
+  if (( ruby_major < 4 )); then
+    bundle check >/dev/null || bundle install
+    bundle exec appraisal install
+    bundle exec appraisal "${jekyll_build[@]}"
+  else
+    gemfile=$(mktemp -d)/Gemfile
+    trap 'rm -rf "$(dirname "$gemfile")"' EXIT
+    cat > "$gemfile" <<EOF
+eval_gemfile "$PWD/Gemfile"
+%w[bigdecimal ostruct csv base64 logger json observer].each { |g| gem g }
+EOF
+    BUNDLE_GEMFILE="$gemfile" bundle install --quiet
+    BUNDLE_GEMFILE="$gemfile" bundle exec "${jekyll_build[@]}"
+  fi
 elif [[ ! -d _site ]]; then
   echo "script/check: --skip-build needs an existing _site" >&2
   exit 2
 fi
 
-# The flags below are html-proofer 4.x syntax; other major versions parse them differently.
-proofer_version() { gem list html-proofer --exact 2>/dev/null | grep -oE '\b4\.[0-9]+\.[0-9]+' | sort -V | tail -1 || true; }
+# html-proofer 4.x and 5.x parse boolean flags differently, so the version is pinned per major.
+proofer_version() {
+  gem list html-proofer --exact 2>/dev/null | grep -oE "\b${proofer_major}\.[0-9]+\.[0-9]+" | sort -V | tail -1 || true
+}
 version=$(proofer_version)
 if [[ -z "$version" ]]; then
-  gem install html-proofer -v '~> 4.4' --no-document
+  gem install html-proofer -v "$proofer_req" --no-document
   version=$(proofer_version)
-  [[ -n "$version" ]] || { echo "script/check: html-proofer 4.x not found after install" >&2; exit 1; }
+  [[ -n "$version" ]] || { echo "script/check: html-proofer ${proofer_major}.x not found after install" >&2; exit 1; }
 fi
 proofer() { htmlproofer "_${version}_" "$@"; }
+
+if (( proofer_major == 4 )); then
+  no_https=(--enforce-https=false)
+  no_external=(--disable-external=true)
+else
+  no_https=(--no-enforce-https)
+  no_external=(--disable-external)
+fi
 
 if $external; then
   # Only 4xx counts as broken: timeouts and 5xx are usually temporary.
   # 405/429: sites that reject htmlproofer's request method or rate-limit it.
   # lichess.org answers every automated request with 403, though the links work.
-  proofer _site --enforce-https=false --only-4xx --ignore-status-codes 405,429 \
+  proofer _site "${no_https[@]}" --only-4xx --ignore-status-codes 405,429 \
     --ignore-urls '/localhost/,/lichess\.org/'
 else
-  proofer _site --disable-external=true --enforce-https=false
+  proofer _site "${no_external[@]}" "${no_https[@]}"
 fi

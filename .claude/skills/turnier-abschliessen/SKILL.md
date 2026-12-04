@@ -15,4 +15,4 @@ A tournament has a page at `turniere/<turnier>/<jahr>/index.md`; the previous ye
    `Den Schlussbericht zur letzten Runde findet ihr bei den Berichten: **[<Titel>](/<post-slug>)**`
 3. **Schlussbericht**: `_posts/<datum>-<turnier>-<jahr>-schlussbericht.md`, `layout: post`, title "<Sieger> ist <Turnier>meister <jahr>!". Every fact comes from the Rangliste or `terminkalender/<jahr>/index.md`; special prizes, thanks and signature come from the user.
 4. **Photos**: `assets/img/<turnier>/<jahr>/siegerfoto.jpg`, JPEG about 1700 px wide (`sips -Z 1707`). Embed it (and set `thumbnail-img`) only once the user confirms everyone pictured agreed to publication; until then keep the file unreferenced.
-5. **Verify**: `scripts/check-site.sh` passes.
+5. **Verify**: `script/check` passes.

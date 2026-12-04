@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Verify site changes with `scripts/check-site.sh`: it builds and link-checks the site like CI's `build` job, on any local Ruby version.
+Verify site changes with `script/check`: it builds and link-checks the site like CI's `build` job, on any local Ruby version.
 
 ## Agent skills
 
