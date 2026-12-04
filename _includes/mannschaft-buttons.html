@@ -1,0 +1,25 @@
+{%- comment -%}
+One button per Mannschaft of the page's Saison, on a Mannschaft page <wettbewerb>/<jahr>/sg<N>/index.md.
+No params: competition, season and team come from the page's path, the Mannschaften from the pages
+of that season that exist. The buttons are links, so htmlproofer checks their targets.
+On any other page it renders a link to a missing anchor, which fails the htmlproofer check.
+{%- endcomment -%}
+{%- assign hier = page.path | split: "/" -%}
+{%- assign teams = "" | split: "" -%}
+{%- for p in site.pages -%}
+  {%- assign teile = p.path | split: "/" -%}
+  {%- if teile.size == 4 and teile[0] == hier[0] and teile[1] == hier[1] and teile[3] == "index.md" -%}
+    {%- assign teams = teams | push: teile[2] -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign teams = teams | sort -%}
+{%- if hier.size == 4 and hier[3] == "index.md" and teams contains hier[2] -%}
+{%- for sg in teams -%}
+  {%- assign url = "/" | append: hier[0] | append: "/" | append: hier[1] | append: "/" | append: sg | relative_url %}
+<a class="btn btn-light btn-lg{% if sg == hier[2] %} active{% endif %}" href="{{ url }}" role="button">
+    St. Gallen {{ sg | remove_first: "sg" }}
+</a>
+{%- endfor %}
+{%- else -%}
+<a href="#mannschaft-buttons-keine-mannschaftsseite">Mannschaften</a>
+{%- endif -%}

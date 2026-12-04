@@ -30,7 +30,7 @@
 # ruby test/tabellen_test.rb.
 # It also fails if a group URL redirects (swisschess sends an unknown group to another group)
 # or if the group's standings do not list the page's team ("St. Gallen <N>").
-# It also fails if swisschess lists a season that has no pages here yet (create it first, issue #24),
+# It also fails if swisschess lists a season that has no pages here yet (set it up first: script/saison),
 # after updating every table it can.
 #
 # Exits non-zero if any table could not be updated or a season is missing.
@@ -230,7 +230,7 @@ def main(argv)
     state = states[wettbewerb] || nuxt_state(holen(neueste.url), neueste.url)
     fehlende_saisons(wettbewerb, state, neueste.url, neueste.jahr).each do |jahr|
       warn "#{wettbewerb.upcase} #{jahr}: FEHLER: swisschess führt diese Saison, aber #{wettbewerb}/#{jahr}/ fehlt " \
-           "(Saison zuerst anlegen, siehe Issue #24)"
+           "(Saison zuerst anlegen: Skill saison-anlegen, script/saison #{wettbewerb} #{jahr})"
       fehler += 1
     end
   rescue *fangen => e

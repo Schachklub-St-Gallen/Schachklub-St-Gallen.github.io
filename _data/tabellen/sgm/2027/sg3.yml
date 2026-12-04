@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2027/3RL/T
+schluss: false
+teams:
+  - rang: 1
+    club: "Chur 3"
+    mp: 4
+    ep: 8
+  - rang: 2
+    club: "Buchs 1"
+    mp: 4
+    ep: 6
+  - rang: 3
+    club: "Toggenburg 2"
+    mp: 4
+    ep: 5.5
+  - rang: 4
+    club: "Triesen 2"
+    mp: 3
+    ep: 5
+  - rang: 5
+    club: "Romanshorn 2"
+    mp: 1
+    ep: 2.5
+  - rang: 6
+    club: "St. Gallen 3"
+    mp: 0
+    ep: 3
+  - rang: 7
+    club: "Chur 4"
+    mp: 0
+    ep: 1
+  - rang: 7
+    club: "Triesen 4"
+    mp: 0
+    ep: 1

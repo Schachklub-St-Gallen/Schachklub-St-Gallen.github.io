@@ -24,6 +24,10 @@ _Avoid_: naming an SGM season by the year it starts in, "2025/26"
 One of the club's teams in a **Saison**, named "St. Gallen 1", "St. Gallen 2" and so on.
 _Avoid_: Team (in page text)
 
+**Teamcaptain**:
+The player who leads a **Mannschaft** for one **Saison** and is named on its page.
+_Avoid_: Captain, Mannschaftsführer
+
 **Liga**:
 A division level within the **SMM** or **SGM**. SMM levels: NLA, NLB, 1. Liga to 4. Liga. SGM levels: 1. and 2. Bundesliga, 1. to 3. Regionalliga.
 
@@ -32,6 +36,9 @@ A single round-robin group within a **Liga**. The **SGM** calls it a "Zone" in p
 
 **Runde**:
 One match day of a **Gruppe**. Every **Mannschaft** in the group plays one match against another.
+
+**Bericht**:
+A written report on one **Runde** of a **Mannschaft**.
 
 **Zwischentabelle**:
 The standings of a **Gruppe** while its **Saison** is still being played: each club team's rank, match points (MP) and board points (EP).

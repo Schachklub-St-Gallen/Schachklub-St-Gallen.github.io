@@ -1,0 +1,32 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2027/3RL/S
+schluss: false
+teams:
+  - rang: 1
+    club: "Toggenburg 1"
+    mp: 4
+    ep: 8
+  - rang: 2
+    club: "Chur 2"
+    mp: 4
+    ep: 6.5
+  - rang: 3
+    club: "Rapperswil-Jona 3"
+    mp: 2
+    ep: 5
+  - rang: 4
+    club: "Wädenswil 2"
+    mp: 2
+    ep: 4
+  - rang: 5
+    club: "St. Gallen 4"
+    mp: 0
+    ep: 0.5
+  - rang: 6
+    club: "Stäfa 2"
+    mp: 0
+    ep: 0
+  - rang: 6
+    club: "Triesen 3"
+    mp: 0
+    ep: 0
