@@ -16,9 +16,10 @@
 # the script fails loudly instead of writing a wrong table.
 # It also fails if a group URL redirects (swisschess sends an unknown group to another group)
 # or if the group's standings do not list the page's team ("St. Gallen <N>").
-# It warns if swisschess lists a season that has no pages here yet (see issue #24).
+# It also fails if swisschess lists a season that has no pages here yet (create it first, issue #24),
+# after updating every table it can.
 #
-# Exits non-zero if any table could not be updated.
+# Exits non-zero if any table could not be updated or a season is missing.
 
 require "fileutils"
 require "json"
@@ -159,9 +160,11 @@ def aktualisieren(team)
   state
 end
 
-def fehlende_saisons(wettbewerb, state)
+def fehlende_saisons(wettbewerb, state, url)
   saisons = state["ssb_tournament-seasons-#{wettbewerb}"]
-  return [] unless saisons.is_a?(Array)
+  unless saisons.is_a?(Array) && saisons.any? { |s| s.is_a?(Hash) && s["season"].is_a?(Integer) }
+    raise Fehler, "#{url}: keine Saisonliste (ssb_tournament-seasons-#{wettbewerb}) im erwarteten Format gefunden"
+  end
 
   neueste = Dir.children(File.join(ROOT, wettbewerb)).map(&:to_i).max.to_i
   saisons.filter_map do |s|
@@ -197,12 +200,14 @@ end
 WETTBEWERBE.each do |wettbewerb|
   neueste = liste.select { |t| t.wettbewerb == wettbewerb }.max_by { |t| [t.jahr, -t.nummer] } or next
   state = states[wettbewerb] || nuxt_state(holen(neueste.url), neueste.url)
-  fehlende_saisons(wettbewerb, state).each do |jahr|
-    warn "#{wettbewerb.upcase} #{jahr}: swisschess führt diese Saison, aber #{wettbewerb}/#{jahr}/ fehlt " \
+  fehlende_saisons(wettbewerb, state, neueste.url).each do |jahr|
+    warn "#{wettbewerb.upcase} #{jahr}: FEHLER: swisschess führt diese Saison, aber #{wettbewerb}/#{jahr}/ fehlt " \
          "(Saison zuerst anlegen, siehe Issue #24)"
+    fehler += 1
   end
 rescue *fangen => e
-  warn "#{wettbewerb.upcase}: Saisonliste nicht lesbar: #{e.message}"
+  warn "#{wettbewerb.upcase}: FEHLER: Saisonliste nicht lesbar: #{e.message}"
+  fehler += 1
 end
 
 exit(fehler.zero? ? 0 : 1)
