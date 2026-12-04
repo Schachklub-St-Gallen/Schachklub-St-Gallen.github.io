@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Verify site changes by building and link-checking them the way the `build` job in `.github/workflows/ci.yml` does. Ruby gems live in `~/gems` (`GEM_HOME`).
+Verify site changes with `scripts/check-site.sh`: it builds and link-checks the site like CI's `build` job, on any local Ruby version.
 
 ## Agent skills
 
