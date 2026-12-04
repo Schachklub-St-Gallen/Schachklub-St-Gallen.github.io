@@ -1,0 +1,159 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Set up a new SMM or SGM Saison: find the club's Mannschaften on swisschess.ch and write their pages.
+#   script/saison <smm|sgm> <jahr>     e.g. script/saison sgm 2027
+#
+# Reads the season's leagues and groups from swisschess (the season list, see script/tabellen),
+# then every group page of the season, and finds the teams named "St. Gallen <N>".
+# Writes, for each of them:
+#   <wettbewerb>/<jahr>/sg<N>/index.md   the Mannschaft page: season and team buttons, the group
+#                                        link with its liga/gruppe codes, the Zwischentabelle include
+# and points the SMM or SGM menu entry in _config.yml at <wettbewerb>/<jahr>/sg1.
+# The pages name the Teamcaptain as TEAMCAPTAIN: replace it with the name (script/check fails while
+# a page still says TEAMCAPTAIN). The Zwischentabellen come from script/tabellen; run it next.
+#
+# Fails, and writes nothing, if <wettbewerb>/<jahr>/ already exists, if swisschess does not list the
+# season with leagues yet, if no group lists a St. Gallen team, if a team is in two groups, or if
+# the menu entry is not found. Fetches one group page after another (about 40 for an SGM season).
+#
+# Exits non-zero on failure.
+
+load File.expand_path("tabellen", __dir__)
+
+PLATZHALTER = "TEAMCAPTAIN"
+
+Mannschaft = Struct.new(:nummer, :liga, :gruppe, :text, keyword_init: true)
+
+# The season's leagues and groups from any group page's state: [{short, title, groups: [{short, title}]}].
+def ligen(wettbewerb, jahr, state, url)
+  saisons = state["ssb_tournament-seasons-#{wettbewerb}"]
+  raise Fehler, "#{url}: keine Saisonliste (ssb_tournament-seasons-#{wettbewerb}) gefunden" unless saisons.is_a?(Array)
+
+  saison = saisons.find { |s| s.is_a?(Hash) && s["season"] == jahr }
+  ligen = saison && saison["leagues"]
+  unless ligen.is_a?(Array) && !ligen.empty?
+    raise Fehler, "swisschess führt #{wettbewerb.upcase} #{jahr} noch nicht mit Ligen (Ligen noch nicht ausgelost?)"
+  end
+  gueltig = ->(h) { h.is_a?(Hash) && h["short"].is_a?(String) && h["title"].is_a?(String) }
+  unless ligen.all? { |l| gueltig.(l) && l["groups"].is_a?(Array) && !l["groups"].empty? && l["groups"].all?(&gueltig) }
+    raise Fehler, "#{url}: Ligen von #{wettbewerb.upcase} #{jahr} nicht im erwarteten Format (short, title, groups)"
+  end
+
+  ligen
+end
+
+# The group's name as page text: "2. Bundesliga, Zone B" (SGM), "NLB, Gruppe Ost" (SMM).
+# A league with a single group (NLA, 1. Bundesliga) is named by its league alone.
+def gruppentext(wettbewerb, liga, gruppe)
+  ligatitel = wettbewerb == "smm" && liga["title"].start_with?("Nationalliga") ? liga["short"] : liga["title"]
+  return ligatitel if liga["groups"].size == 1
+
+  gruppentitel = wettbewerb == "smm" ? "Gruppe #{gruppe["title"]}" : gruppe["title"]
+  "#{ligatitel}, #{gruppentitel}"
+end
+
+# The team names of a group: from its standings, or from its pairings before standings exist.
+def teamnamen(state, url)
+  rangliste(state, url).map { |t| t["name"] }
+rescue Fehler
+  paarungen(state, url).flat_map { |m| [m["team_home"], m["team_guest"]] }
+                       .map { |t| t.is_a?(Hash) ? t["title"].to_s.strip : nil }.compact.uniq
+end
+
+# The club's Mannschaften in the season, sorted by number. laden(url) returns a group page's state.
+def mannschaften(wettbewerb, jahr, ligen, &laden)
+  gefunden = {}
+  ligen.each do |liga|
+    liga["groups"].each do |gruppe|
+      url = "https://swisschess.ch/de/t/#{wettbewerb}/#{jahr}/#{liga["short"]}/#{gruppe["short"]}"
+      teamnamen(laden.(url), url).each do |name|
+        nummer = name[/\ASt\. Gallen (\d+)\z/, 1] or next
+        if gefunden[nummer.to_i]
+          raise Fehler, "St. Gallen #{nummer} steht in zwei Gruppen: #{gefunden[nummer.to_i].text} und #{url}"
+        end
+
+        gefunden[nummer.to_i] = Mannschaft.new(nummer: nummer.to_i, liga: liga["short"], gruppe: gruppe["short"],
+                                               text: gruppentext(wettbewerb, liga, gruppe))
+      end
+    end
+  end
+  raise Fehler, "keine Gruppe von #{wettbewerb.upcase} #{jahr} führt eine Mannschaft \"St. Gallen <N>\"" if gefunden.empty?
+
+  gefunden.values.sort_by(&:nummer)
+end
+
+def seite(wettbewerb, jahr, m)
+  titel = "#{wettbewerb.upcase} #{jahr}"
+  ueberschrift = wettbewerb == "sgm" ? "#" : "##"
+  <<~MD
+    ---
+    layout: page
+    title: #{titel}
+    subtitle: Alle Informationen zur #{wettbewerb.upcase}-Saison #{jahr}
+    ---
+
+    ### Saisons
+
+    {% include saison-buttons.html %}
+
+    ### Mannschaften
+
+    {% include mannschaft-buttons.html %}
+
+    #{ueberschrift} St. Gallen #{m.nummer}
+
+    St. Gallen #{m.nummer} spielt in der Saison #{jahr} in der
+    {% include swisschess-resultate.html wettbewerb="#{wettbewerb}" jahr=#{jahr} liga="#{m.liga}" gruppe="#{m.gruppe}" text="#{m.text}" %} unter Teamcaptain
+    #{PLATZHALTER}.
+
+    {% include tabelle.html wettbewerb="#{wettbewerb}" jahr=#{jahr} team=#{m.nummer} %}
+
+    <style>
+    table th, table td:nth-of-type(4) {
+        white-space: nowrap;
+    }
+    </style>
+  MD
+end
+
+# _config.yml with the wettbewerb's menu entry pointed at the season's St. Gallen 1.
+def menue(config, wettbewerb, jahr)
+  muster = /^(\s*- #{wettbewerb.upcase}: ")#{wettbewerb}\/\d+\/sg1(")$/
+  raise Fehler, "_config.yml: kein Menüeintrag #{wettbewerb.upcase}: \"#{wettbewerb}/<jahr>/sg1\"" unless config.scan(muster).size == 1
+
+  config.sub(muster, "\\1#{wettbewerb}/#{jahr}/sg1\\2")
+end
+
+def saison_main(argv)
+  wettbewerb, jahr = argv
+  unless argv.size == 2 && WETTBEWERBE.include?(wettbewerb) && jahr.match?(/\A\d{4}\z/)
+    abort "usage: script/saison <smm|sgm> <jahr>"
+  end
+  jahr = jahr.to_i
+  ordner = File.join(ROOT, wettbewerb, jahr.to_s)
+  abort "script/saison: #{wettbewerb}/#{jahr}/ gibt es schon" if File.exist?(ordner)
+
+  # Any group page carries the season list; take the newest season's St. Gallen 1.
+  vorher = teams.select { |t| t.wettbewerb == wettbewerb }.max_by { |t| [t.jahr, -t.nummer] } or
+    abort "script/saison: keine #{wettbewerb.upcase}-Seite, deren Gruppe die Saisonliste liefert"
+  liste = mannschaften(wettbewerb, jahr, ligen(wettbewerb, jahr, nuxt_state(holen(vorher.url), vorher.url), vorher.url)) do |url|
+    nuxt_state(holen(url), url)
+  end
+  config_datei = File.join(ROOT, "_config.yml")
+  config = menue(File.read(config_datei), wettbewerb, jahr)
+
+  liste.each do |m|
+    datei = File.join(ordner, "sg#{m.nummer}", "index.md")
+    FileUtils.mkdir_p(File.dirname(datei))
+    File.write(datei, seite(wettbewerb, jahr, m))
+    puts "#{wettbewerb}/#{jahr}/sg#{m.nummer}/index.md: St. Gallen #{m.nummer}, #{m.text} (#{m.liga}/#{m.gruppe})"
+  end
+  File.write(config_datei, config)
+  puts "_config.yml: Menü #{wettbewerb.upcase} zeigt auf #{wettbewerb}/#{jahr}/sg1"
+  0
+rescue Fehler, JSON::ParserError, SocketError, Net::OpenTimeout, Net::ReadTimeout, SystemCallError => e
+  abort "script/saison: FEHLER: #{e.message}"
+end
+
+exit(saison_main(ARGV.dup)) if $PROGRAM_NAME == __FILE__

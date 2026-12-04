@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2027/1RL/D
+schluss: false
+teams:
+  - rang: 1
+    club: "Chur 1"
+    mp: 4
+    ep: 9.5
+  - rang: 2
+    club: "Gonzen 1"
+    mp: 4
+    ep: 8.5
+  - rang: 3
+    club: "Réti 2"
+    mp: 4
+    ep: 7.5
+  - rang: 4
+    club: "Triesen 1"
+    mp: 2
+    ep: 6.5
+  - rang: 5
+    club: "St. Gallen 2"
+    mp: 2
+    ep: 6
+  - rang: 6
+    club: "Stäfa 1"
+    mp: 0
+    ep: 4.5
+  - rang: 7
+    club: "Rapperswil-Jona 1"
+    mp: 0
+    ep: 3.5
+  - rang: 8
+    club: "Frauenfeld 1"
+    mp: 0
+    ep: 2

@@ -6,11 +6,11 @@ subtitle: Alle Informationen zur SMM-Saison 2026
 
 ### Saisons
 
-{% include smm/smm-buttons-year.html year=2026 team=2 %}
+{% include saison-buttons.html %}
 
 ### Mannschaften
 
-{% include smm/2026/smm-buttons.html active=2 %}
+{% include mannschaft-buttons.html %}
 
 ## St. Gallen 2
 

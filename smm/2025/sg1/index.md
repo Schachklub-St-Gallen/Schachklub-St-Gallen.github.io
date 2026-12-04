@@ -6,11 +6,11 @@ subtitle: Alle Informationen zur SMM-Saison 2025
 
 ### Saisons
 
-{% include smm/smm-buttons-year.html year=2025 team=1 %}
+{% include saison-buttons.html %}
 
 ### Mannschaften
 
-{% include smm/2025/smm-buttons.html active=1 %}
+{% include mannschaft-buttons.html %}
 
 ## St. Gallen 1
 

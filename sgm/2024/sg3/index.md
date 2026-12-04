@@ -6,11 +6,11 @@ subtitle: Alle Informationen zur SGM-Saison 2024
 
 ### Saisons
 
-{% include sgm/sgm-buttons-year.html year=2024 team=3 %}
+{% include saison-buttons.html %}
 
 ### Mannschaften
 
-{% include sgm/2024/sgm-buttons.html active=3 %}
+{% include mannschaft-buttons.html %}
 
 # St. Gallen 3
 

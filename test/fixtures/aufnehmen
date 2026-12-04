@@ -8,8 +8,9 @@
 #
 # The fixture keeps the page's __NUXT_DATA__ in its original encoding (devalue: a flat array whose
 # objects refer to other entries by index), so the tests exercise the script's decoding.
-# Only what script/tabellen reads survives: the group (ssb_group-*) and the season list
-# (ssb_tournament-seasons-*), without the parts it ignores (WEGLASSEN). Every other entry
+# Only what script/tabellen and script/saison read survives: the group (ssb_group-*) without the
+# parts they ignore (WEGLASSEN), and the whole season list (ssb_tournament-seasons-*, whose leagues
+# list their groups). Every other entry
 # (Instagram posts, banner, player stats, ...) is replaced by 0 at its index, which keeps
 # all indices valid and the file small.
 # Re-record the fixtures when swisschess changes its page format and the script is adapted.
@@ -31,7 +32,7 @@ roh = antwort.body.force_encoding("UTF-8")[%r{<script[^>]*id="__NUXT_DATA__"[^>]
 flach = JSON.parse(roh)
 
 behalten = {}
-besuchen = lambda do |i|
+besuchen = lambda do |i, saisonliste = false|
   return if !i.is_a?(Integer) || i.negative? || behalten[i]
 
   behalten[i] = true
@@ -41,14 +42,15 @@ besuchen = lambda do |i|
     schluessel = if wert.key?("data") && wert.key?("state") then ["data"]
                  elsif wert.keys.any? { |k| k.start_with?("ssb_") }
                    wert.keys.grep(/\Assb_(group-|tournament-seasons-)/)
+                 elsif saisonliste then wert.keys - ["translations"]
                  else wert.keys - WEGLASSEN
                  end
-    schluessel.each { |k| besuchen.(wert[k]) }
+    schluessel.each { |k| besuchen.(wert[k], saisonliste || k.start_with?("ssb_tournament-seasons-")) }
   when Array
     if wert[0].is_a?(String)
-      besuchen.(wert[1]) if %w[Reactive ShallowReactive Ref ShallowRef].include?(wert[0])
+      besuchen.(wert[1], saisonliste) if %w[Reactive ShallowReactive Ref ShallowRef].include?(wert[0])
     else
-      wert.each { |v| besuchen.(v) }
+      wert.each { |v| besuchen.(v, saisonliste) }
     end
   end
 end
