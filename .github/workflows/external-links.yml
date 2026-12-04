@@ -14,9 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
+      - uses: ruby/setup-ruby@v1 # Ruby version from .ruby-version
       # Build failures fail the run here and never touch the issue.
       - name: Build site and check internal links
         run: script/check

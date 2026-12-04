@@ -6,9 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
+      - uses: ruby/setup-ruby@v1 # Ruby version from .ruby-version
       - name: Setup Pages
         id: configure-pages
         uses: actions/configure-pages@v5
@@ -18,3 +16,14 @@ jobs:
         run: script/check
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
+  check-ruby4:
+    # script/check takes a separate build path on Ruby 4 (the local Ruby); keep it working.
+    name: Check on Ruby 4
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+      - name: Build site and check internal links
+        run: script/check
