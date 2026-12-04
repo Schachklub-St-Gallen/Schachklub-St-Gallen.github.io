@@ -2,7 +2,9 @@
 # frozen_string_literal: true
 
 # Set up a new SMM or SGM Saison: find the club's Mannschaften on swisschess.ch and write their pages.
-#   script/saison <smm|sgm> <jahr>     e.g. script/saison sgm 2027
+#   script/saison <smm|sgm> <jahr>                  e.g. script/saison sgm 2027
+#   script/saison --nur-anzeigen <smm|sgm> <jahr>   write nothing: list the Mannschaften with their
+#                                                   groups and compare them with the season's pages
 #
 # Reads the season's leagues and groups from swisschess (the season list, see script/tabellen),
 # then every group page of the season, and finds the teams named "St. Gallen <N>".
@@ -16,8 +18,11 @@
 # Fails, and writes nothing, if <wettbewerb>/<jahr>/ already exists, if swisschess does not list the
 # season with leagues yet, if no group lists a St. Gallen team, if a team is in two groups, or if
 # the menu entry is not found. Fetches one group page after another (about 40 for an SGM season).
+# --nur-anzeigen works on a season with or without pages; next to each Mannschaft it says whether
+# its page links the same group (ok), another one (abweichend) or is missing (keine Seite), and it
+# lists pages of Mannschaften that swisschess does not have (Seite ohne Mannschaft).
 #
-# Exits non-zero on failure.
+# Exits non-zero on failure, and with --nur-anzeigen if a page is abweichend or without Mannschaft.
 
 load File.expand_path("tabellen", __dir__)
 
@@ -125,21 +130,46 @@ def menue(config, wettbewerb, jahr)
   config.sub(muster, "\\1#{wettbewerb}/#{jahr}/sg1\\2")
 end
 
+# Compare the Mannschaften on swisschess with the season's pages: [[zeile, ok?], ...].
+def vergleich(wettbewerb, jahr, liste, seiten)
+  zeilen = liste.map do |m|
+    seite = seiten.find { |t| t.nummer == m.nummer }
+    status = if seite.nil? then ["keine Seite", true]
+             elsif [seite.liga, seite.gruppe] == [m.liga, m.gruppe] then ["ok", true]
+             else ["abweichend: Seite hat #{seite.liga}/#{seite.gruppe}", false]
+             end
+    ["St. Gallen #{m.nummer}: #{m.text} (#{m.liga}/#{m.gruppe}), Seite: #{status[0]}", status[1]]
+  end
+  (seiten.map(&:nummer) - liste.map(&:nummer)).sort.each do |n|
+    zeilen << ["St. Gallen #{n}: Seite ohne Mannschaft (#{wettbewerb}/#{jahr}/sg#{n}), swisschess führt sie nicht", false]
+  end
+  zeilen
+end
+
 def saison_main(argv)
+  anzeigen = argv.delete("--nur-anzeigen")
   wettbewerb, jahr = argv
   unless argv.size == 2 && WETTBEWERBE.include?(wettbewerb) && jahr.match?(/\A\d{4}\z/)
-    abort "usage: script/saison <smm|sgm> <jahr>"
+    abort "usage: script/saison [--nur-anzeigen] <smm|sgm> <jahr>"
   end
   jahr = jahr.to_i
   ordner = File.join(ROOT, wettbewerb, jahr.to_s)
-  abort "script/saison: #{wettbewerb}/#{jahr}/ gibt es schon" if File.exist?(ordner)
+  abort "script/saison: #{wettbewerb}/#{jahr}/ gibt es schon" if File.exist?(ordner) && !anzeigen
 
   # Any group page carries the season list; take the newest season's St. Gallen 1.
-  vorher = teams.select { |t| t.wettbewerb == wettbewerb }.max_by { |t| [t.jahr, -t.nummer] } or
+  alle = teams.select { |t| t.wettbewerb == wettbewerb }
+  vorher = alle.max_by { |t| [t.jahr, -t.nummer] } or
     abort "script/saison: keine #{wettbewerb.upcase}-Seite, deren Gruppe die Saisonliste liefert"
   liste = mannschaften(wettbewerb, jahr, ligen(wettbewerb, jahr, nuxt_state(holen(vorher.url), vorher.url), vorher.url)) do |url|
     nuxt_state(holen(url), url)
   end
+
+  if anzeigen
+    zeilen = vergleich(wettbewerb, jahr, liste, alle.select { |t| t.jahr == jahr })
+    zeilen.each { |zeile, _| puts zeile }
+    return zeilen.all? { |_, ok| ok } ? 0 : 1
+  end
+
   config_datei = File.join(ROOT, "_config.yml")
   config = menue(File.read(config_datei), wettbewerb, jahr)
 

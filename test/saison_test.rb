@@ -86,4 +86,19 @@ class SaisonTest < Minitest::Test
     assert_equal "    - SMM: \"smm/2026/sg1\"\n    - SGM: \"sgm/2027/sg1\"\n", menue(config, "sgm", 2027)
     assert_raises(Fehler) { menue("", "sgm", 2027) }
   end
+
+  def test_vergleich_mit_den_seiten
+    liste = [Mannschaft.new(nummer: 1, liga: "2BL", gruppe: "B", text: "2. Bundesliga, Zone B"),
+             Mannschaft.new(nummer: 2, liga: "1RL", gruppe: "D", text: "1. Regionalliga, Zone D"),
+             Mannschaft.new(nummer: 3, liga: "3RL", gruppe: "T", text: "3. Regionalliga, Zone T")]
+    seiten = [Team.new(wettbewerb: "sgm", jahr: 2027, nummer: 1, liga: "2BL", gruppe: "B"),
+              Team.new(wettbewerb: "sgm", jahr: 2027, nummer: 2, liga: "1RL", gruppe: "A"),
+              Team.new(wettbewerb: "sgm", jahr: 2027, nummer: 5, liga: "3RL", gruppe: "S")]
+    zeilen = vergleich("sgm", 2027, liste, seiten)
+    assert_equal [true, false, true, false], zeilen.map(&:last)
+    assert_match "Seite: ok", zeilen[0][0]
+    assert_match "abweichend: Seite hat 1RL/A", zeilen[1][0]
+    assert_match "keine Seite", zeilen[2][0]
+    assert_match "St. Gallen 5: Seite ohne Mannschaft", zeilen[3][0]
+  end
 end
