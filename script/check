@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build the site into _site and check its links as CI does (.github/workflows/ci.yml).
-#   script/check                           build, then check internal links (CI on every push)
+#   script/check                           build, then check internal links
+#   script/check --skip-build              check internal links of the existing _site (CI on every push,
+#                                          after its own build)
 #   script/check --external                build, then also check external links
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
