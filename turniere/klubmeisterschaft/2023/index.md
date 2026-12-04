@@ -5,7 +5,7 @@ subtitle: Alle Informationen zur Klubmeisterschaft 2023
 ---
 
 Die diesjährige Klubmeisterschaft findet vor Ort im Tschudiwies statt. Alle weiteren Infos sowie Details zur Anmeldung
-sind in der [Ausschreibung](Klubmeisterschaft2023.pdf){:target="\_blank"}.
+sind in der [Ausschreibung](Klubmeisterschaft2023.pdf){:target="_blank"}.
 
 Den Schlussbericht zur letzten Runde findet ihr bei den Berichten:
 **[Frank Wittenbrock und Philipp Korosec sind Klubmeister!](/2023-06-05-klubmeisterschaft-2023-schlussbericht)**

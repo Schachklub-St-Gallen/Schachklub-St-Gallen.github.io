@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Build the site into _site and check its links as CI does (.github/workflows/ci.yml).
+#   script/check                           build, then check internal links
+#   script/check --skip-build              check internal links of the existing _site (CI on every push,
+#                                          after its own build)
+#   script/check --external                build, then also check external links
+#   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
+#                                          .github/workflows/external-links.yml)
+# Also checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML
+# and that no tracked file links to the old adapter.swisschess.ch host,
+# and that the built site has no escaped link targets or raw source in meta descriptions.
+# --external also checks that every swisschess.ch group link reaches its group without a redirect.
+# Exits non-zero on the first failure.
+# BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
+# Outside CI, gems go to ~/gems unless GEM_HOME says otherwise.
+#
+# CI runs Ruby 3.3: appraisal builds the site and html-proofer 4.x checks it.
+# Ruby 4 no longer bundles gems Jekyll needs and breaks appraisal and html-proofer 4.x,
+# so on Ruby 4 the site builds through a temp Gemfile that adds them, without appraisal,
+# and html-proofer 5 checks it. Both find the same internal-link errors.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+usage() { echo "usage: script/check [--external] [--skip-build]" >&2; exit 2; }
+
+external=false
+build=true
+for arg in "$@"; do
+  case "$arg" in
+    --external) external=true ;;
+    --skip-build) build=false ;;
+    *) usage ;;
+  esac
+done
+
+if [[ -z "${CI:-}" ]]; then
+  export GEM_HOME="${GEM_HOME:-$HOME/gems}"
+  export PATH="$GEM_HOME/bin:$PATH"
+fi
+
+ruby -ryaml -e '
+  ARGV.each do |f|
+    fm = File.read(f)[/\A---\n(.*?)^---$/m, 1] or abort "#{f}: no front matter"
+    YAML.safe_load(fm)
+  rescue Psych::SyntaxError => e
+    abort "#{f}: front matter is not valid YAML: #{e.problem} (quote values containing \": \")"
+  end
+' .claude/skills/*/SKILL.md
+
+# swisschess results and ratings are linked on swisschess.ch, not on its old adapter host.
+adapter_host='adapter[.]swisschess[.]ch'
+if git grep -nE "$adapter_host" -- . ':!script/check'; then
+  echo "script/check: link to swisschess.ch instead (see _includes/swisschess-resultate.html)" >&2
+  exit 1
+fi
+
+ruby_major=$(ruby -e 'print RUBY_VERSION.split(".").first')
+if (( ruby_major < 4 )); then proofer_major=4 proofer_req="~> 4.4"; else proofer_major=5 proofer_req="~> 5.0"; fi
+
+if $build; then
+  printf -- '---\nbaseurl: %s\n' "${BASEURL:-}" > _config_ci.yml
+  jekyll_build=(jekyll build --future --config _config_ci.yml,_config.yml)
+  export JEKYLL_ENV=production
+  if (( ruby_major < 4 )); then
+    bundle check >/dev/null || bundle install
+    bundle exec appraisal install
+    bundle exec appraisal "${jekyll_build[@]}"
+  else
+    gemfile=$(mktemp -d)/Gemfile
+    trap 'rm -rf "$(dirname "$gemfile")"' EXIT
+    cat > "$gemfile" <<EOF
+eval_gemfile "$PWD/Gemfile"
+%w[bigdecimal ostruct csv base64 logger json observer].each { |g| gem g }
+EOF
+    BUNDLE_GEMFILE="$gemfile" bundle install --quiet
+    BUNDLE_GEMFILE="$gemfile" bundle exec "${jekyll_build[@]}"
+  fi
+elif [[ ! -d _site ]]; then
+  echo "script/check: --skip-build needs an existing _site" >&2
+  exit 2
+fi
+
+# html-proofer 4.x and 5.x parse boolean flags differently, so the version is pinned per major.
+proofer_version() {
+  gem list html-proofer --exact 2>/dev/null | grep -oE "\b${proofer_major}\.[0-9]+\.[0-9]+" | sort -V | tail -1 || true
+}
+version=$(proofer_version)
+if [[ -z "$version" ]]; then
+  gem install html-proofer -v "$proofer_req" --no-document
+  version=$(proofer_version)
+  [[ -n "$version" ]] || { echo "script/check: html-proofer ${proofer_major}.x not found after install" >&2; exit 1; }
+fi
+proofer() { htmlproofer "_${version}_" "$@"; }
+
+if (( proofer_major == 4 )); then
+  no_https=(--enforce-https=false)
+  no_external=(--disable-external=true)
+else
+  no_https=(--no-enforce-https)
+  no_external=(--disable-external)
+fi
+
+# kramdown keeps the backslash of {:target="\_blank"}, and target="\_blank" reuses one named tab.
+if grep -rl 'target="\\_blank"' _site; then
+  echo 'script/check: write {:target="_blank"}, without the backslash' >&2
+  exit 1
+fi
+
+# Without subtitle or share-description, the theme takes the description from the unrendered page source.
+if grep -rlE '<meta (name|property)="[a-z:]*description" content="[^"]*(\{%|\]\()' _site; then
+  echo "script/check: these pages' meta description shows raw Liquid or Markdown; give them a share-description" >&2
+  exit 1
+fi
+
+if $external; then
+  # swisschess.ch redirects an unknown group (wrong liga or gruppe code) to another group instead of
+  # answering 404, so htmlproofer passes it: require each group link to answer 200 itself.
+  bad=0
+  while read -r url; do
+    status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url" || true)
+    if [[ "$status" != 200 ]]; then
+      echo "$status $url" >&2
+      bad=1
+    fi
+  done < <(grep -rhoE 'https://swisschess\.ch/[a-z]{2}/t/[^"<> ]+' _site | sort -u)
+  if (( bad )); then
+    echo "script/check: these swisschess group links do not reach their group (302: wrong liga or gruppe code)" >&2
+    exit 1
+  fi
+
+  # Only 4xx counts as broken: timeouts and 5xx are usually temporary.
+  # 405/429: sites that reject htmlproofer's request method or rate-limit it.
+  # lichess.org answers every automated request with 403, though the links work.
+  proofer _site "${no_https[@]}" --only-4xx --ignore-status-codes 405,429 \
+    --ignore-urls '/localhost/,/lichess\.org/'
+else
+  proofer _site "${no_external[@]}" "${no_https[@]}"
+fi

@@ -12,4 +12,4 @@ der [Stadtmeisterschaft](/turniere/stadtmeisterschaft/2025).
 
 ### Anmeldung
 
-**Anmeldungen bitte direkt an Frank Wittenbrock (siehe [Ausschreibung](/turniere/stadtmeisterschaft/2025/Stadtmeisterschaft 2025.pdf){:target="\_blank"}).**
+**Anmeldungen bitte direkt an Frank Wittenbrock (siehe [Ausschreibung](/turniere/stadtmeisterschaft/2025/Stadtmeisterschaft 2025.pdf){:target="_blank"}).**

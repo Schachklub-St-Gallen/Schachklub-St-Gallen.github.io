@@ -23,9 +23,17 @@ jobs:
           JEKYLL_ENV: production
         run: bundle exec appraisal jekyll build --future --config _config_ci.yml,_config.yml
       - name: Check internal links
-        # Empty hrefs are allowed: the SMM/SGM result links get their href from JavaScript.
-        run: |
-          gem install html-proofer -v '~> 4.4' --no-document
-          htmlproofer _site --disable-external --no-enforce-https --allow-missing-href true
+        run: script/check --skip-build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
+  check-ruby4:
+    # script/check takes a separate build path on Ruby 4 (the local Ruby); keep it working.
+    name: Check on Ruby 4
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+      - name: Build site and check internal links
+        run: script/check

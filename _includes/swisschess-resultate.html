@@ -1,0 +1,20 @@
+{%- comment -%}
+Link to a group's results on swisschess (SMM or SGM): https://swisschess.ch/de/t/<wettbewerb>/<jahr>/<liga>/<gruppe>
+Params: wettbewerb (smm|sgm), jahr (season year, i.e. the year the season ends in),
+liga and gruppe (swisschess short codes, e.g. liga="NLB" gruppe="O" or liga="3RL" gruppe="T"), text.
+Find the codes in the URL of the group's page on swisschess.ch; they are assigned per season.
+Quote wettbewerb, liga and gruppe: unquoted, Liquid reads them as variables and they render empty.
+A missing or invalid param renders a link to a missing anchor, which fails the htmlproofer check.
+A wrong code is not caught: swisschess redirects an unknown group to another group of the season.
+{%- endcomment -%}
+{%- assign gueltig = false -%}
+{%- if include.wettbewerb == "smm" or include.wettbewerb == "sgm" -%}
+  {%- if include.jahr and include.liga and include.gruppe -%}
+    {%- assign gueltig = true -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if gueltig -%}
+<a href="https://swisschess.ch/de/t/{{ include.wettbewerb }}/{{ include.jahr }}/{{ include.liga }}/{{ include.gruppe }}" target="_blank">{{ include.text }}</a>
+{%- else -%}
+<a href="#swisschess-resultate-ungueltige-parameter">{{ include.text }}</a>
+{%- endif -%}

@@ -30,7 +30,7 @@ navbar-links:
   Schachsport:
     - SMM: "smm/2026/sg1"
     - SGM: "sgm/2026/sg1"
-    - Führungsliste: "fuehrungsliste"
+    - Führungsliste: "https://swisschess.ch/de/sport/rating-spieler/spielersuche?club=141"
     - Qualiturnier 2023: "qualiturnier"
   Terminkalender: "terminkalender"
   Schachschule: "https://www.schachschule-sg.ch/"
@@ -303,6 +303,7 @@ exclude:
   - docs/
   - CLAUDE.md
   - GLOSSARY.md
+  - script/
 
 plugins:
   - jekyll-paginate

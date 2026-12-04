@@ -36,6 +36,10 @@ Create a GitHub issue.
 
 Read it as in **Read an issue** above.
 
+## When a skill looks for a branch's spec
+
+If the commits reference no issue, the spec is the branch's PR description: `gh pr view <branch> --json number,body,baseRefName`. If `baseRefName` isn't `master`, the PR is stacked: read the base branch's PR description too.
+
 ## Wayfinding operations
 
 Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
