@@ -12,7 +12,7 @@ A Gastbericht is the author's text: it goes on the site nearly word for word, si
    - **Requests besides the Bericht** (a question, a deadline): carry them to the user in step 5; they stay out of the post.
 2. **Check the facts** on chess-results.com (the report's links, or a search for the tournament): date, place, ranks and points of every club player named. Done when each number in the post matches the Rangliste, or the mismatch is a question for the user.
 3. **Ask the user** only what the conventions below leave open: title and subtitle (propose them from the mail's subject and the report's first line), a mismatch from step 2, a photo whose subject you cannot tell apart. Done when every open question has an answer.
-4. **Write the post** `_posts/<maildatum>-<slug>.md` (`layout: post`, `title`, `subtitle`, `thumbnail-img`) and prepare each photo with `script/foto <anhang> assets/img/<maildatum>-<slug>[-<motiv>].jpg`. Done when `script/check` passes.
+4. **Write the post** `_posts/<maildatum>-<slug>.md` (`layout: post`, `title`, `subtitle`, `thumbnail-img`) and prepare each photo with `script/foto --klein <anhang> assets/img/<maildatum>-<slug>[-<motiv>].jpg`. Done when `script/check` passes.
 5. **Publish**: on a new branch from `master`, commit the post and photos, push, and open a PR. Done when the PR URL and the requests from step 1 are in your reply to the user. Merging is the user's call.
 
 ## Conventions
@@ -26,4 +26,4 @@ A Gastbericht is the author's text: it goes on the site nearly word for word, si
 - **Links**: every link in the Word document stays, on the same text.
 - **Ranglisten**: last paragraph before the signature, `Ranglisten auf chess-results.com: [U10](…), [U12](…)`.
 - **Signature**: last line, the author's name in italics: `_Vorname Nachname_`.
-- **Photos**: the author sending them stands for the consent of everyone pictured. The first photo is the `thumbnail-img`. Each photo sits after the paragraph about who is on it, with an italic caption naming them; a podium caption lists names left to right with their rank.
+- **Photos**: kleine Fotos (sizes in the header of `script/foto`). The author sending them stands for the consent of everyone pictured. The first photo is the `thumbnail-img`. Each photo sits after the paragraph about who is on it, with an italic caption naming them; a podium caption lists names left to right with their rank.

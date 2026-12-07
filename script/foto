@@ -1,20 +1,33 @@
 #!/usr/bin/env bash
 # Prepare a photo for the site: turn it upright per its EXIF orientation, strip all metadata
-# (phone photos carry GPS coordinates), shrink its longest side to 1600 px, save it as JPEG.
-#   script/foto <eingabe> <ziel.jpg>   eingabe: any format ImageMagick reads (JPEG, PNG, WebP, HEIC, …),
-#                                      whatever its file extension says; ziel ends in .jpg or .jpeg (any
-#                                      case) and may equal eingabe, which keeps an existing photo's name
+# (phone photos carry GPS coordinates), shrink it to the width of its size, save it as JPEG.
+#   script/foto <eingabe> <ziel.jpg>           grosses Foto, 1600 px wide
+#   script/foto --klein <eingabe> <ziel.jpg>   kleines Foto, 500 px wide
+#     eingabe: any format ImageMagick reads (JPEG, PNG, WebP, HEIC, …), whatever its file extension says
+#     ziel: ends in .jpg or .jpeg (any case); may equal eingabe, which keeps an existing photo's name
+#
+# Sizes: the theme shows an image at its own width, up to the text column (about 730 px), and
+# posts give images no width of their own. So the file's width decides how large a photo appears:
+#   grosses Foto   spans the text column, sharp on high-resolution screens:
+#                  the Siegerfoto of a Schlussbericht
+#   kleines Foto   sits in the text at 500 px: every other photo, Gastberichte included
+# A photo already narrower than its size keeps its width.
+#
 # Writes only <ziel.jpg>. Needs ImageMagick (convert); exits 1 if it is missing or the conversion
 # fails, 2 on wrong usage. script/check fails on a photo in assets/img that still carries GPS data
 # or is over 1 MB, so run every new photo through this script.
 set -euo pipefail
 
-[[ $# == 2 && "${2,,}" =~ \.jpe?g$ ]] || { echo "usage: script/foto <eingabe> <ziel.jpg>" >&2; exit 2; }
+usage() { echo "usage: script/foto [--klein] <eingabe> <ziel.jpg>" >&2; exit 2; }
+
+breite=1600
+if [[ "${1:-}" == --klein ]]; then breite=500; shift; fi
+[[ $# == 2 && "${2,,}" =~ \.jpe?g$ ]] || usage
 command -v convert >/dev/null || { echo "script/foto: ImageMagick missing (sudo apt install imagemagick)" >&2; exit 1; }
 
 tmp=$(mktemp --suffix=.jpg)
 trap 'rm -f "$tmp"' EXIT
-convert "$1" -auto-orient -strip -resize '1600x1600>' -quality 85 "$tmp"
+convert "$1" -auto-orient -strip -resize "${breite}x>" -quality 85 "$tmp"
 mv "$tmp" "$2"
 chmod 644 "$2"
 echo "$2: $(identify -format '%wx%h' "$2"), $(du -h "$2" | cut -f1)"
