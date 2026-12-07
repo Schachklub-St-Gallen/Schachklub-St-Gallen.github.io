@@ -8,3 +8,4 @@ Read during review. Each rule is a judgement call; `script/check` enforces what 
 4. **Generated files are only changed by their generator**: `_data/tabellen/` by `script/tabellen`, `test/fixtures/*.html` by `test/fixtures/aufnehmen`.
 5. **Scripts with logic of their own have a test in `test/`** (`*_test.rb` or `*_test.py`, which `script/check` runs), offline, on inputs recorded in `test/fixtures/` or built in the test (as `test/tabellen_test.rb` and `test/bilder_test.rb` do). Each test goes red when the behaviour it names breaks.
 6. **Scripts run on Linux and macOS**: bash 3.2, no GNU-only options (`${x,,}`, `mktemp --suffix`, `sed -i` without a suffix argument).
+7. **The club's own styles go in `assets/css/custom-styles.css`**, kept apart from the theme's `assets/css/beautifuljekyll.css`, so they are found in one place and survive a theme update.
