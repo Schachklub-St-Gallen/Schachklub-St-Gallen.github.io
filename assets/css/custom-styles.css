@@ -1,0 +1,14 @@
+/* The club's own styles (CODING_STANDARDS.md rule 7). */
+
+/* A photo that comes before any other element of its paragraph stands on its own line, so its
+   Bildlegende (the italic line after it in Markdown) goes below it: a kleines Foto (500 px) leaves
+   room beside it in the text column, where the Bildlegende would otherwise run. Text before the
+   photo does not count, so a photo inside a sentence would break out of it too; posts have none.
+   Older posts end the photo's line with a hard break (`\`), which would now add an empty line. */
+.blog-post p > img:first-child {
+  display: block;
+}
+
+.blog-post p > img:first-child + br {
+  display: none;
+}

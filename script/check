@@ -7,7 +7,7 @@
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
 # Also runs the tests in test/ (script/tabellen against recorded swisschess pages, the image check,
-# docx-zu-markdown),
+# docx-zu-markdown, script/screenshot),
 # checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML
 # and that no tracked file links to the old adapter.swisschess.ch host,
 # and that the built site has no escaped link targets or raw source in meta descriptions.

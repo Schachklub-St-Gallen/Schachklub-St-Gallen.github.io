@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Take a screenshot of one page of the site as a browser shows it: 1280 px wide, as tall as the page.
+#   script/screenshot <seite> <ziel.png>                 build the site into _site, then shoot
+#   script/screenshot --site <dir> <seite> <ziel.png>    shoot a site already built in <dir>, e.g.
+#                                                        --site _site while script/serve is running
+#     seite: a post (_posts/2026-12-07-maedchen-rapidmeisterschaft.md) or a URL path (/turniere/)
+#     ziel: ends in .png
+#
+# Serves the site on a free port of 127.0.0.1 for as long as it runs, and stops that server again.
+# The page is measured at 1280 px wide, with its images loaded, and shot at that height (at most
+# 16000 px; a taller page is cut off there, with a warning).
+# Builds like script/serve (Jekyll 4, future posts included) and writes only _site and <ziel.png>.
+# Runs on Linux and macOS (bash 3.2). Needs Google Chrome or Chromium (CHROME names another
+# binary), python3 and curl. Exits 1 if one is missing, the build fails or the page is not found,
+# 2 on wrong usage.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+usage() { echo "usage: script/screenshot [--site <dir>] <seite> <ziel.png>" >&2; exit 2; }
+fail() { echo "script/screenshot: $*" >&2; exit 1; }
+
+site=
+if [[ "${1:-}" == --site ]]; then
+  [[ $# -ge 2 ]] || usage
+  site=$2
+  shift 2
+fi
+[[ $# == 2 ]] || usage
+seite=$1
+ziel=$2
+case "$ziel" in *.png) ;; *) usage ;; esac
+
+# A post is served at /:year-:month-:day-:title/ (permalink in _config.yml).
+case "$seite" in
+  _posts/*.md) pfad="/$(basename "$seite" .md)/" ;;
+  /*) pfad=$seite ;;
+  *) usage ;;
+esac
+
+chrome=${CHROME:-}
+if [[ -z "$chrome" ]]; then
+  for c in google-chrome google-chrome-stable chromium chromium-browser \
+           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; do
+    if command -v "$c" >/dev/null; then chrome=$c; break; fi
+  done
+fi
+[[ -n "$chrome" ]] || fail "no Chrome found (install Google Chrome, or set CHROME to its binary)"
+command -v python3 >/dev/null || fail "python3 missing"
+
+if [[ -z "$site" ]]; then
+  site=_site
+  # In a subshell: jekyll.sh may set an EXIT trap of its own.
+  ( source script/lib/jekyll.sh && APPRAISAL=jekyll-4 jekyll_run build --future ) >&2 \
+    || fail "the build failed"
+fi
+[[ -d "$site" ]] || fail "$site: no such directory"
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/screenshot.XXXXXX")
+server=
+trap '[[ -n "$server" ]] && kill "$server" 2>/dev/null; rm -rf "$tmp"' EXIT
+
+# Serves <site>, and at /__hoehe?<pfad> a page that loads <pfad> in a 1280 px frame and, once its
+# images are loaded, writes the page's height into its own body for --dump-dom to read.
+python3 -I -c '
+import functools, http.server, sys
+site, portdatei = sys.argv[1], sys.argv[2]
+MESSEN = b"""<!DOCTYPE html><body><iframe id="f" scrolling="no" style="width:1280px;height:800px;border:0"></iframe>
+<script>
+f.onload = () => document.body.setAttribute("data-hoehe", f.contentDocument.documentElement.scrollHeight);
+f.src = decodeURIComponent(location.search.slice(1));
+</script></body>"""
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/__hoehe?"):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(MESSEN)
+        else:
+            super().do_GET()
+    def log_message(self, *args):
+        pass
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=site))
+with open(portdatei + ".tmp", "w") as f:
+    f.write(str(server.server_address[1]))
+import os; os.rename(portdatei + ".tmp", portdatei)
+server.serve_forever()
+' "$site" "$tmp/port" &
+server=$!
+for _ in $(seq 50); do [[ -s "$tmp/port" ]] && break; sleep 0.1; done
+[[ -s "$tmp/port" ]] || fail "the local server did not start"
+basis="http://127.0.0.1:$(cat "$tmp/port")"
+
+curl -fsS -o /dev/null "$basis$pfad" 2>/dev/null || fail "$pfad: not found in $site"
+
+shoot() {
+  "$chrome" --headless --disable-gpu --hide-scrollbars --no-first-run --no-default-browser-check \
+    --user-data-dir="$tmp/profil" --virtual-time-budget=10000 "$@" 2>/dev/null || true
+}
+
+hoehe=$(shoot --window-size=1280,800 --dump-dom "$basis/__hoehe?$pfad" \
+  | sed -n 's/.*data-hoehe="\([0-9]*\)".*/\1/p' | head -1)
+[[ -n "$hoehe" ]] || fail "$pfad: could not measure the page"
+if (( hoehe > 16000 )); then
+  echo "script/screenshot: $pfad is $hoehe px tall; the screenshot ends at 16000 px" >&2
+  hoehe=16000
+fi
+
+shoot --window-size="1280,$hoehe" --screenshot="$tmp/bild.png" "$basis$pfad" >/dev/null
+[[ -s "$tmp/bild.png" ]] || fail "$pfad: Chrome took no screenshot"
+mv "$tmp/bild.png" "$ziel"
+echo "$ziel: 1280x$hoehe"
