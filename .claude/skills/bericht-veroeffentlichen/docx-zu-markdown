@@ -1,0 +1,49 @@
+#!/usr/bin/env -S python3 -I
+"""Print a Word document's text as Markdown paragraphs, with hyperlinks as [Text](URL).
+
+    docx-zu-markdown <bericht.docx>
+
+Reads only the given file (word/document.xml and its hyperlink targets) and writes to stdout,
+one paragraph per block, empty paragraphs dropped. Bold and italic are not carried over.
+Exits 1 if the file is not a .docx, 2 on wrong usage.
+"""
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+
+
+def runs_text(element):
+    return "".join(t.text or "" for t in element.iter(W + "t"))
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("usage: docx-zu-markdown <bericht.docx>", file=sys.stderr)
+        sys.exit(2)
+    try:
+        with zipfile.ZipFile(sys.argv[1]) as z:
+            body = ET.fromstring(z.read("word/document.xml"))
+            rels = ET.fromstring(z.read("word/_rels/document.xml.rels"))
+    except (zipfile.BadZipFile, KeyError, FileNotFoundError) as e:
+        print(f"docx-zu-markdown: {sys.argv[1]} is not a readable .docx ({e})", file=sys.stderr)
+        sys.exit(1)
+    targets = {r.get("Id"): r.get("Target") for r in rels.iter(REL + "Relationship")}
+
+    for p in body.iter(W + "p"):
+        parts = []
+        for child in p:
+            if child.tag == W + "hyperlink":
+                text, url = runs_text(child), targets.get(child.get(R + "id"))
+                parts.append(f"[{text}]({url})" if url else text)
+            else:
+                parts.append(runs_text(child))
+        line = "".join(parts).strip()
+        if line:
+            print(line + "\n")
+
+
+main()
