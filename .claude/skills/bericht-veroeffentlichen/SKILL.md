@@ -12,7 +12,7 @@ A Gastbericht is the author's text: it goes on the site nearly word for word, si
    - **Requests besides the Bericht** (a question, a deadline): carry them to the user in step 5; they stay out of the post.
 2. **Check the facts** on chess-results.com (the report's links, or a search for the tournament): date, place, ranks and points of every club player named. Done when each number in the post matches the Rangliste, or the mismatch is a question for the user.
 3. **Ask the user** only what the conventions below leave open: title and subtitle (propose them from the mail's subject and the report's first line), a mismatch from step 2, a photo whose subject you cannot tell apart. Done when every open question has an answer.
-4. **Write the post** `_posts/<maildatum>-<slug>.md` (`layout: post`, `title`, `subtitle`, `thumbnail-img`) and prepare each photo with `script/foto --klein <anhang> assets/img/<maildatum>-<slug>[-<motiv>].jpg`. Done when `script/check` passes.
+4. **Write the post** `_posts/<maildatum>-<slug>.md` (`layout: post`, `title`, `subtitle`, `thumbnail-img`) and prepare each photo with `script/foto --klein <anhang> assets/img/<maildatum>-<slug>[-<motiv>].jpg`. Then look at the post as rendered: with `script/serve` running, `google-chrome --headless --screenshot=<datei>.png --window-size=1280,2000 http://localhost:4000/<post>/`, and the same for a template. Done when `script/check` passes and photos and captions sit as in the template.
 5. **Publish**: on a new branch from `master`, commit the post and photos, push, and open a PR. Done when the PR URL and the requests from step 1 are in your reply to the user. Merging is the user's call.
 
 ## Conventions

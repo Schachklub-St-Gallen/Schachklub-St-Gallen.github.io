@@ -7,7 +7,7 @@ Reads only the given file (word/document.xml and its hyperlink targets) and writ
 one paragraph per block, empty paragraphs dropped. A line break inside a paragraph stays a line
 break, a tab becomes a space. Links are read both from hyperlink elements and from HYPERLINK
 field codes. Text boxes come out once, as their own paragraphs. Bold and italic are not carried over.
-Exits 1 if the file is not a .docx, 2 on wrong usage.
+Exits 1 if the file is not a .docx, 2 on wrong usage. test/docx_test.py tests it.
 """
 import re
 import sys
@@ -87,28 +87,38 @@ class Paragraph:
         return "".join(self.out).strip()
 
 
-def main():
-    if len(sys.argv) != 2:
-        print("usage: docx-zu-markdown <bericht.docx>", file=sys.stderr)
-        sys.exit(2)
-    try:
-        with zipfile.ZipFile(sys.argv[1]) as z:
-            body = ET.fromstring(z.read("word/document.xml"))
-            rels = ET.fromstring(z.read("word/_rels/document.xml.rels"))
-    except (zipfile.BadZipFile, KeyError, FileNotFoundError) as e:
-        print(f"docx-zu-markdown: {sys.argv[1]} is not a readable .docx ({e})", file=sys.stderr)
-        sys.exit(1)
+def paragraphs(path):
+    """The document's non-empty paragraphs as Markdown. Raises zipfile.BadZipFile, KeyError, OSError."""
+    with zipfile.ZipFile(path) as z:
+        body = ET.fromstring(z.read("word/document.xml"))
+        rels = ET.fromstring(z.read("word/_rels/document.xml.rels"))
     targets = {r.get("Id"): r.get("Target") for r in rels.iter(REL + "Relationship")}
 
     # Word stores a text box twice: as DrawingML and as a VML fallback copy. Skip the copy.
     fallback = {id(p) for fb in body.iter(MC_FALLBACK) for p in fb.iter(W + "p")}
+    result = []
     for p in body.iter(W + "p"):
         if id(p) in fallback:
             continue
         para = Paragraph(targets)
         para.content(p)
         if para.text():
-            print(para.text() + "\n")
+            result.append(para.text())
+    return result
 
 
-main()
+def main():
+    if len(sys.argv) != 2:
+        print("usage: docx-zu-markdown <bericht.docx>", file=sys.stderr)
+        sys.exit(2)
+    try:
+        found = paragraphs(sys.argv[1])
+    except (zipfile.BadZipFile, KeyError, OSError) as e:
+        print(f"docx-zu-markdown: {sys.argv[1]} is not a readable .docx ({e})", file=sys.stderr)
+        sys.exit(1)
+    for text in found:
+        print(text + "\n")
+
+
+if __name__ == "__main__":
+    main()
