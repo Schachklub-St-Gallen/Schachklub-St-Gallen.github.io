@@ -20,6 +20,7 @@ script/** text=auto eol=lf
 
 # Ruby files
 *.rb text eol=lf
+*.py text eol=lf
 Gemfile text eol=lf
 Gemfile.lock text eol=lf
 

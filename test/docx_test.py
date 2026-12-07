@@ -1,5 +1,9 @@
 """Tests for .claude/skills/bericht-veroeffentlichen/docx-zu-markdown. The Word documents are built
 here, with just the markup under test. Run: python3 -I test/docx_test.py (script/check runs it)."""
+import sys
+
+sys.dont_write_bytecode = True  # keep __pycache__ out of the skill folder
+
 import importlib.machinery
 import importlib.util
 import os
