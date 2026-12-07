@@ -10,12 +10,13 @@
 *.yml text eol=lf
 
 # Git related files
-.gittattributes text eol=lf
+.gitattributes text eol=lf
 .gitignore text eol=lf
 .gitkeep text eol=lf
 
 # Shell scripts (CRLF breaks bash)
-script/* text eol=lf
+script/** text eol=lf
+.claude/skills/** text eol=lf
 
 # Ruby files
 *.rb text eol=lf
