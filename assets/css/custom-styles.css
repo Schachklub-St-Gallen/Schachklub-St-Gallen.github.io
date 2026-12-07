@@ -1,0 +1,6 @@
+/* A photo at the start of a paragraph stands on its own line, so its Bildlegende (the italic line
+   after it in Markdown) goes below it. A kleines Foto (500 px) leaves room beside it in the text
+   column, where the Bildlegende would otherwise run. */
+.blog-post p > img:first-child {
+  display: block;
+}
