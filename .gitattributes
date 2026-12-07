@@ -15,8 +15,8 @@
 .gitkeep text eol=lf
 
 # Shell scripts (CRLF breaks bash)
-script/** text eol=lf
-.claude/skills/** text eol=lf
+script/** text=auto eol=lf
+.claude/skills/** text=auto eol=lf
 
 # Ruby files
 *.rb text eol=lf

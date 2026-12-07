@@ -4,9 +4,12 @@
     docx-zu-markdown <bericht.docx>
 
 Reads only the given file (word/document.xml and its hyperlink targets) and writes to stdout,
-one paragraph per block, empty paragraphs dropped. Bold and italic are not carried over.
+one paragraph per block, empty paragraphs dropped. A line break inside a paragraph stays a line
+break, a tab becomes a space. Links are read both from hyperlink elements and from HYPERLINK
+field codes. Text boxes come out once, as their own paragraphs. Bold and italic are not carried over.
 Exits 1 if the file is not a .docx, 2 on wrong usage.
 """
+import re
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
@@ -14,10 +17,74 @@ import xml.etree.ElementTree as ET
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
 
 
-def runs_text(element):
-    return "".join(t.text or "" for t in element.iter(W + "t"))
+def link(text, url):
+    if not url:
+        return text
+    text = text.replace("[", r"\[").replace("]", r"\]")
+    return f"[{text}](<{url}>)" if re.search(r"[()\s<>]", url) else f"[{text}]({url})"
+
+
+def field_url(instr):
+    m = re.match(r'\s*HYPERLINK\s+"([^"]+)"', instr or "")
+    return m.group(1) if m else None
+
+
+class Paragraph:
+    """Collects one paragraph's text in document order, tracking complex fields (fldChar)."""
+
+    def __init__(self, targets):
+        self.targets = targets
+        self.out = []
+        self.field = None  # [instr, display text, past separate] while inside a field
+
+    def emit(self, s):
+        if self.field and self.field[2]:
+            self.field[1] += s
+        elif not self.field:
+            self.out.append(s)
+
+    def run(self, r):
+        for c in r:
+            if c.tag == W + "t":
+                self.emit(c.text or "")
+            elif c.tag == W + "tab":
+                self.emit(" ")
+            elif c.tag in (W + "br", W + "cr"):
+                self.emit("  \n")
+            elif c.tag == W + "instrText" and self.field and not self.field[2]:
+                self.field[0] += c.text or ""
+            elif c.tag == W + "fldChar":
+                kind = c.get(W + "fldCharType")
+                if kind == "begin":
+                    self.field = ["", "", False]
+                elif kind == "separate" and self.field:
+                    self.field[2] = True
+                elif kind == "end" and self.field:
+                    instr, text, _ = self.field
+                    self.field = None
+                    self.out.append(link(text, field_url(instr)))
+
+    def content(self, element):
+        """Runs and run containers (hyperlinks, simple fields, tracked insertions, smart tags)."""
+        for c in element:
+            if c.tag == W + "r":
+                self.run(c)
+            elif c.tag == W + "hyperlink":
+                inner = Paragraph(self.targets)
+                inner.content(c)
+                self.emit(link("".join(inner.out), self.targets.get(c.get(R + "id"))))
+            elif c.tag == W + "fldSimple":
+                inner = Paragraph(self.targets)
+                inner.content(c)
+                self.emit(link("".join(inner.out), field_url(c.get(W + "instr"))))
+            elif c.tag in (W + "ins", W + "smartTag", W + "customXml", W + "sdt", W + "sdtContent"):
+                self.content(c)
+
+    def text(self):
+        return "".join(self.out).strip()
 
 
 def main():
@@ -33,17 +100,15 @@ def main():
         sys.exit(1)
     targets = {r.get("Id"): r.get("Target") for r in rels.iter(REL + "Relationship")}
 
+    # Word stores a text box twice: as DrawingML and as a VML fallback copy. Skip the copy.
+    fallback = {id(p) for fb in body.iter(MC_FALLBACK) for p in fb.iter(W + "p")}
     for p in body.iter(W + "p"):
-        parts = []
-        for child in p:
-            if child.tag == W + "hyperlink":
-                text, url = runs_text(child), targets.get(child.get(R + "id"))
-                parts.append(f"[{text}]({url})" if url else text)
-            else:
-                parts.append(runs_text(child))
-        line = "".join(parts).strip()
-        if line:
-            print(line + "\n")
+        if id(p) in fallback:
+            continue
+        para = Paragraph(targets)
+        para.content(p)
+        if para.text():
+            print(para.text() + "\n")
 
 
 main()

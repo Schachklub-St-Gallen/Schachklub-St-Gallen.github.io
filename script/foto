@@ -13,8 +13,8 @@
 #   kleines Foto   sits in the text at 500 px: every other photo, Gastberichte included
 # A photo already narrower than its size keeps its width.
 #
-# Writes only <ziel.jpg>. Needs ImageMagick (convert); exits 1 if it is missing or the conversion
-# fails, 2 on wrong usage. script/check fails on a photo in assets/img that still carries GPS data
+# Runs on Linux and macOS (bash 3.2). Writes only <ziel.jpg>. Needs ImageMagick (convert); exits 1
+# if it is missing or the conversion fails, 2 on wrong usage. script/check fails on a photo in assets/img that still carries GPS data
 # or is over 1 MB, so run every new photo through this script.
 set -euo pipefail
 
@@ -22,12 +22,15 @@ usage() { echo "usage: script/foto [--klein] <eingabe> <ziel.jpg>" >&2; exit 2; 
 
 breite=1600
 if [[ "${1:-}" == --klein ]]; then breite=500; shift; fi
-[[ $# == 2 && "${2,,}" =~ \.jpe?g$ ]] || usage
+[[ $# == 2 ]] || usage
+case "$2" in *.[jJ][pP][gG] | *.[jJ][pP][eE][gG]) ;; *) usage ;; esac
 command -v convert >/dev/null || { echo "script/foto: ImageMagick missing (sudo apt install imagemagick)" >&2; exit 1; }
 
-tmp=$(mktemp --suffix=.jpg)
+tmp=$(mktemp "${TMPDIR:-/tmp}/foto.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
-convert "$1" -auto-orient -strip -resize "${breite}x>" -quality 85 "$tmp"
+# A transparent PNG or WebP gets a white background: JPEG has no transparency.
+convert "$1" -auto-orient -strip -resize "${breite}x>" -background white -alpha remove -alpha off \
+  -quality 85 "jpg:$tmp"
 mv "$tmp" "$2"
 chmod 644 "$2"
 echo "$2: $(identify -format '%wx%h' "$2"), $(du -h "$2" | cut -f1)"
