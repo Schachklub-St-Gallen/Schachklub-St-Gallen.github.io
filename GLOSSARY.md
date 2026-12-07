@@ -39,3 +39,9 @@ _Avoid_: Rangliste (used for club tournaments), Tabelle alone
 
 **Schlusstabelle**:
 The **Zwischentabelle** of a **Gruppe** after its last **Runde**.
+
+## Youth tournaments
+
+**Kategorie**:
+An age group of a youth tournament, such as U10 or U13, with its own ranking and its own winner, the Kategoriensieger.
+_Avoid_: Turniersieger for the winner of one **Kategorie**, unless the tournament also has one overall ranking

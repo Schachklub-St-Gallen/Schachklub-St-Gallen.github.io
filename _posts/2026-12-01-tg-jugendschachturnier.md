@@ -10,8 +10,9 @@ Am Samstag, 28. November 2026, fand von 13 bis 18 Uhr im Schulhaus Feldbach in S
 Insgesamt nahmen 56 Kinder und Jugendliche im Alter zwischen 7 und 15 Jahren teil, darunter fünf Mädchen.
 
 Aleksandar Piric vom Schachklub St. Gallen erreichte in der Kategorie U10 mit hervorragenden 6 Punkten aus 7 Partien
-den 2. Platz. Er gewann sechs Partien und musste sich lediglich in der 5. Runde dem späteren Turniersieger Elia
-Kammerlander aus Romanshorn geschlagen geben.
+den 2. Platz. Er gewann sechs Partien und musste sich lediglich in der 5. Runde dem späteren Kategoriensieger Elia
+Kammerlander aus Romanshorn geschlagen geben, der alle 7 Partien gewann. Sein älterer Bruder Jan gewann die Kategorie
+U13, ebenfalls mit 7 aus 7 Punkten.
 
 ![Aleksandar Piric](/assets/img/2026-12-01-tg-jugendschachturnier.jpg)
 
