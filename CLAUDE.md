@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Verify site changes with `script/check`: it builds and link-checks the site like CI's `build` job, on any local Ruby version.
+Verify site changes with `script/check`: it builds and link-checks the site like CI's `build` job, on Ruby 3.3 or newer (`.ruby-version`).
 Preview them at http://localhost:4000 with `script/serve`, or see one page as a PNG with `script/screenshot`.
 
 ## Agent skills
