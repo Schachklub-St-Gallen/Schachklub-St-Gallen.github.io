@@ -46,6 +46,10 @@ The **Zwischentabelle** of a **Gruppe** after its last **Runde**.
 An age group of a youth tournament, such as U10 or U13, with its own ranking and its own winner, the Kategoriensieger.
 _Avoid_: Turniersieger for the winner of one **Kategorie**, unless the tournament also has one overall ranking
 
+**Schachschule**:
+The Schachschule St. Gallen, led by Thomas Schoch, where many of the club's juniors train, together with children who are not club members. It is not part of the club: a Schachschüler plays "aus der Schachschule", not "für den Schachklub", unless they are also a member.
+_Avoid_: calling a Schachschüler who is not a member a club player
+
 ## Photos
 
 **grosses Foto**:

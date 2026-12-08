@@ -16,7 +16,7 @@
 # BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
 # Every image in assets/img must be free of GPS data (in JPEG, PNG and WebP EXIF) and at most 1 MB
 # (script/lib/bilder.rb checks it, script/foto makes it so).
-# Jekyll runs through script/lib/jekyll.sh, on any local Ruby version.
+# Jekyll runs through script/lib/jekyll.sh, on Ruby 3.3 or newer (.ruby-version).
 #
 # CI runs Ruby 3.3, and html-proofer 4.x checks the site. Ruby 4 breaks html-proofer 4.x,
 # so there html-proofer 5 checks it. Both find the same internal-link errors.
