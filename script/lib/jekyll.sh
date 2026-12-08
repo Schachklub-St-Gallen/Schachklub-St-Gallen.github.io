@@ -1,4 +1,4 @@
-# Sourced by script/check and script/serve: runs Jekyll on Ruby 3.3 or newer (.ruby-version).
+# Sourced by script/check, script/serve and script/screenshot: runs Jekyll on Ruby 3.3 or newer (.ruby-version).
 #   jekyll_run <jekyll args…>   on Ruby < 4: through appraisal, every appraisal in turn (jekyll 3 and 4)
 #                               unless APPRAISAL names one; on Ruby 4: through a temp Gemfile
 #
@@ -13,9 +13,10 @@ fi
 
 ruby_major=$(ruby -e 'print RUBY_VERSION.split(".").first')
 
-# The oldest Ruby CI runs is .ruby-version; older ones fail in the tests and in bundle install.
+# The oldest Ruby CI runs is .ruby-version (CI's build job reads it too); older ones fail in the
+# tests and in bundle install. Exits the sourcing script on an older Ruby.
 ruby_min=$(cat "$(dirname "${BASH_SOURCE[0]}")/../../.ruby-version")
-if ! ruby -e 'exit Gem::Version.new(RUBY_VERSION) >= Gem::Version.new(ARGV[0])' "$ruby_min"; then
+if ! ruby -e 'exit Gem::Version.new(RUBY_VERSION) >= Gem::Version.new(ARGV[0].strip.delete_prefix("ruby-"))' "$ruby_min"; then
   echo "script: Ruby $ruby_min or newer needed (.ruby-version), found $(ruby -e 'print RUBY_VERSION') at $(command -v ruby)" >&2
   exit 1
 fi

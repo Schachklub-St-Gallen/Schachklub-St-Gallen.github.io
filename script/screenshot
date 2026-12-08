@@ -11,8 +11,8 @@
 # 16000 px; a taller page is cut off there, with a warning).
 # Builds like script/serve (Jekyll 4, future posts included) and writes only _site and <ziel.png>.
 # Runs on Linux and macOS (bash 3.2). Needs Google Chrome or Chromium (CHROME names another
-# binary), python3 and curl. Exits 1 if one is missing, the build fails or the page is not found,
-# 2 on wrong usage.
+# binary), python3 and curl, and to build, Ruby from .ruby-version. Exits 1 if one is missing, the
+# build fails or the page is not found, 2 on wrong usage.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
