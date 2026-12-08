@@ -4,22 +4,10 @@ title: Terminkalender
 subtitle: Aktueller Terminkalender
 ---
 
-## November 2026
-
-| Datum                 |          Zeit          |     Ort     |     Veranstaltung     |
-| --------------------- | :--------------------: | :---------: | :-------------------: |
-| <nobr>Mo 02.11</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |  Freier Spieleabend   |
-| <nobr>Mo 09.11</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies | Stadtmeisterschaft R5 |
-| <nobr>Mo 16.11</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |  Freier Spieleabend   |
-| <nobr>Mo 23.11</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies | Stadtmeisterschaft R6 |
-| <nobr>Mo 30.11</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies | Stadtmeisterschaft R7 |
-
-
 ## Dezember 2026
 
 | Datum                 |          Zeit          |     Ort     |                     Veranstaltung                     |
 | --------------------- | :--------------------: | :---------: | :---------------------------------------------------: |
-| <nobr>Mo 07.12</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies | <span style="color:red">Vortrag FM Noah Fecker</span> |
 | <nobr>Mo 14.12</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |    <span style="color:red">Weihnachtsrapid</span>     |
 | <nobr>Mo 21.12</nobr> |           -            |      -      |         (Weihnachtsferien, kein Klubbetrieb)          |
 | <nobr>Mo 28.12</nobr> |           -            |      -      |         (Weihnachtsferien, kein Klubbetrieb)          |
