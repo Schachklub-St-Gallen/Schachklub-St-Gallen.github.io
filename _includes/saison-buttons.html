@@ -1,0 +1,33 @@
+{%- comment -%}
+One button per Saison of the page's competition, on a Mannschaft page <wettbewerb>/<jahr>/sg<N>/index.md.
+No params: competition, season and team come from the page's path, the seasons from the Mannschaft
+pages that exist. A button leads to the same Mannschaft in that season, or to its St. Gallen 1 if
+the club had no Mannschaft N then. The buttons are links, so htmlproofer checks their targets.
+On any other page it renders a link to a missing anchor, which fails the htmlproofer check.
+{%- endcomment -%}
+{%- assign hier = page.path | split: "/" -%}
+{%- assign wettbewerb = hier[0] -%}
+{%- assign sg = hier[2] -%}
+{%- assign jahre = "" | split: "" -%}
+{%- assign seiten = "" | split: "" -%}
+{%- for p in site.pages -%}
+  {%- assign teile = p.path | split: "/" -%}
+  {%- if teile.size == 4 and teile[0] == wettbewerb and teile[3] == "index.md" -%}
+    {%- assign jahre = jahre | push: teile[1] -%}
+    {%- assign seite = teile[1] | append: "/" | append: teile[2] -%}
+    {%- assign seiten = seiten | push: seite -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign jahre = jahre | uniq | sort -%}
+{%- if hier.size == 4 and hier[3] == "index.md" and jahre contains hier[1] -%}
+{%- for jahr in jahre -%}
+  {%- assign ziel = jahr | append: "/" | append: sg -%}
+  {%- unless seiten contains ziel -%}{%- assign ziel = jahr | append: "/sg1" -%}{%- endunless -%}
+  {%- assign url = "/" | append: wettbewerb | append: "/" | append: ziel | relative_url %}
+<a class="btn btn-light btn-lg{% if jahr == hier[1] %} active{% endif %}" href="{{ url }}" role="button">
+    {{ jahr }}
+</a>
+{%- endfor %}
+{%- else -%}
+<a href="#saison-buttons-keine-mannschaftsseite">Saisons</a>
+{%- endif -%}

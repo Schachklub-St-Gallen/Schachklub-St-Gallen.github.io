@@ -6,11 +6,11 @@ subtitle: Alle Informationen zur SMM-Saison 2023
 
 ### Saisons
 
-{% include smm/smm-buttons-year.html year=2023 team=4 %}
+{% include saison-buttons.html %}
 
 ### Mannschaften
 
-{% include smm/2023/smm-buttons.html active=4 %}
+{% include mannschaft-buttons.html %}
 
 ## St. Gallen 4
 

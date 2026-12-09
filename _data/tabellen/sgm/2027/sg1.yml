@@ -1,0 +1,36 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/sgm/2027/2BL/B
+schluss: false
+teams:
+  - rang: 1
+    club: "Nimzowitsch 1"
+    mp: 4
+    ep: 13
+  - rang: 2
+    club: "SG Zürich 1"
+    mp: 4
+    ep: 11.5
+  - rang: 3
+    club: "Tribschen 1"
+    mp: 4
+    ep: 11
+  - rang: 4
+    club: "Bodan 1"
+    mp: 2
+    ep: 8
+  - rang: 5
+    club: "Sprengschach Wil 1"
+    mp: 1
+    ep: 7
+  - rang: 6
+    club: "St. Gallen 1"
+    mp: 1
+    ep: 6
+  - rang: 7
+    club: "SV Wollishofen 2"
+    mp: 0
+    ep: 4.5
+  - rang: 8
+    club: "SG Winterthur 2"
+    mp: 0
+    ep: 3

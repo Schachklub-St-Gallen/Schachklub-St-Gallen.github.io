@@ -6,11 +6,11 @@ subtitle: Alle Informationen zur SGM-Saison 2026
 
 ### Saisons
 
-{% include sgm/sgm-buttons-year.html year=2026 team=1 %}
+{% include saison-buttons.html %}
 
 ### Mannschaften
 
-{% include sgm/2026/sgm-buttons.html active=1 %}
+{% include mannschaft-buttons.html %}
 
 # St. Gallen 1
 
