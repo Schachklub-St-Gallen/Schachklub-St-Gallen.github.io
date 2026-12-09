@@ -10,8 +10,9 @@
 # docx-zu-markdown, script/screenshot),
 # checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML,
 # that no tracked file links to the old adapter.swisschess.ch host,
-# that no Mannschaft page still names its Teamcaptain as TEAMCAPTAIN (script/saison's placeholder),
 # and that the built site has no escaped link targets or raw source in meta descriptions.
+# Last, after the link check, it checks that no Mannschaft page still names its Teamcaptain as
+# TEAMCAPTAIN (script/saison's placeholder).
 # --external also checks that every swisschess.ch group link reaches its group without a redirect.
 # Exits non-zero on the first failure.
 # BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
@@ -54,11 +55,6 @@ ruby -ryaml -e '
 adapter_host='adapter[.]swisschess[.]ch'
 if git grep -nE "$adapter_host" -- . ':!script/check'; then
   echo "script/check: link to swisschess.ch instead (see _includes/swisschess-resultate.html)" >&2
-  exit 1
-fi
-
-if grep -l 'TEAMCAPTAIN' smm/*/sg*/index.md sgm/*/sg*/index.md; then
-  echo "script/check: replace TEAMCAPTAIN with the Teamcaptain's name on these pages" >&2
   exit 1
 fi
 
@@ -130,4 +126,10 @@ if $external; then
     --ignore-urls '/localhost/,/lichess\.org/'
 else
   proofer _site "${no_external[@]}" "${no_https[@]}"
+fi
+
+# Last, so that a season set up before its Teamcaptains are known is still built and link-checked.
+if grep -l 'TEAMCAPTAIN' smm/*/sg*/index.md sgm/*/sg*/index.md; then
+  echo "script/check: replace TEAMCAPTAIN with the Teamcaptain's name on these pages" >&2
+  exit 1
 fi

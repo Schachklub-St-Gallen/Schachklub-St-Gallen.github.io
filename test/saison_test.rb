@@ -67,6 +67,22 @@ class SaisonTest < Minitest::Test
     assert_raises(Fehler) { mannschaften("sgm", 2027, ligen) { gruppe("Chur 1") } }
   end
 
+  def test_gruppe_ohne_teams_wird_uebersprungen
+    ligen = [{ "short" => "3RL", "title" => "3. Regionalliga", "groups" => [{ "short" => "S", "title" => "Zone S" }, { "short" => "T", "title" => "Zone T" }] }]
+    seiten = { "https://swisschess.ch/de/t/sgm/2027/3RL/S" => {} }
+    liste = nil
+    _, stderr = capture_io { liste = mannschaften("sgm", 2027, ligen) { |url| seiten.fetch(url) { gruppe("St. Gallen 3") } } }
+    assert_equal [3], liste.map(&:nummer)
+    assert_match "Gruppe übersprungen", stderr
+  end
+
+  def test_nur_gruppen_ohne_teams
+    ligen = [{ "short" => "1BL", "title" => "1. Bundesliga", "groups" => [{ "short" => "1BL", "title" => "1. Bundesliga" }] }]
+    fehler = nil
+    capture_io { fehler = assert_raises(Fehler) { mannschaften("sgm", 2027, ligen) { {} } } }
+    assert_match "1 Gruppe führt noch keine Teams", fehler.message
+  end
+
   def test_gruppe_vor_der_ersten_runde_nennt_teams_aus_den_paarungen
     state = { "ssb_group-1" => [{ "round" => { "title" => "1. Runde" }, "team_home" => { "title" => "St. Gallen 3 " },
                                   "team_guest" => { "title" => "Buchs 1" }, "game_results" => [] }] }

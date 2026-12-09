@@ -17,7 +17,8 @@
 #
 # Fails, and writes nothing, if <wettbewerb>/<jahr>/ already exists, if swisschess does not list the
 # season with leagues yet, if no group lists a St. Gallen team, if a team is in two groups, or if
-# the menu entry is not found. Fetches one group page after another (about 40 for an SGM season).
+# the menu entry is not found. A group that lists no teams yet is skipped with a warning; if a
+# St. Gallen team should be in it, run again once swisschess lists its teams. Fetches one group page after another (about 40 for an SGM season).
 # --nur-anzeigen works on a season with or without pages; next to each Mannschaft it says whether
 # its page links the same group (ok), another one (abweichend) or is missing (keine Seite), and it
 # lists pages of Mannschaften that swisschess does not have (Seite ohne Mannschaft).
@@ -67,12 +68,22 @@ rescue Fehler
 end
 
 # The club's Mannschaften in the season, sorted by number. laden(url) returns a group page's state.
+# A group that lists no teams yet (neither standings nor pairings) is skipped with a warning on
+# stderr: a St. Gallen team in it is not found.
 def mannschaften(wettbewerb, jahr, ligen, &laden)
   gefunden = {}
+  ohne_teams = []
   ligen.each do |liga|
     liga["groups"].each do |gruppe|
       url = "https://swisschess.ch/de/t/#{wettbewerb}/#{jahr}/#{liga["short"]}/#{gruppe["short"]}"
-      teamnamen(laden.(url), url).each do |name|
+      begin
+        namen = teamnamen(laden.(url), url)
+      rescue Fehler => e
+        warn "script/saison: Gruppe übersprungen, sie führt noch keine Teams: #{e.message}"
+        ohne_teams << url
+        next
+      end
+      namen.each do |name|
         nummer = name[/\ASt\. Gallen (\d+)\z/, 1] or next
         if gefunden[nummer.to_i]
           raise Fehler, "St. Gallen #{nummer} steht in zwei Gruppen: #{gefunden[nummer.to_i].text} und #{url}"
@@ -83,7 +94,11 @@ def mannschaften(wettbewerb, jahr, ligen, &laden)
       end
     end
   end
-  raise Fehler, "keine Gruppe von #{wettbewerb.upcase} #{jahr} führt eine Mannschaft \"St. Gallen <N>\"" if gefunden.empty?
+  if gefunden.empty?
+    n = ohne_teams.size
+    nachsatz = n.zero? ? "" : " (#{n} #{n == 1 ? "Gruppe führt" : "Gruppen führen"} noch keine Teams)"
+    raise Fehler, "keine Gruppe von #{wettbewerb.upcase} #{jahr} führt eine Mannschaft \"St. Gallen <N>\"#{nachsatz}"
+  end
 
   gefunden.values.sort_by(&:nummer)
 end
