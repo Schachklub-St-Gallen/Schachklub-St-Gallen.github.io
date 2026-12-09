@@ -14,5 +14,5 @@ A tournament has a page at `turniere/<turnier>/<jahr>/index.md`; the previous ye
 2. **Tournament page**: replace the Startliste with `### Resultate` plus the include, and add the report link above it, as `turniere/stadtmeisterschaft/2024/index.md` does:
    `Den Schlussbericht zur letzten Runde findet ihr bei den Berichten: **[<Titel>](/<post-slug>)**`
 3. **Schlussbericht**: `_posts/<datum>-<turnier>-<jahr>-schlussbericht.md`, `layout: post`, title "<Sieger> ist <Turnier>meister <jahr>!". Every fact comes from the Rangliste or `terminkalender/<jahr>/index.md`, and every player is spelled as in the Rangliste; special prizes, thanks and signature come from the user.
-4. **Photos**: `assets/img/<turnier>/<jahr>/siegerfoto.jpg`, JPEG about 1700 px wide (`sips -Z 1707`). Embed it (and set `thumbnail-img`) only once the user confirms everyone pictured agreed to publication; until then keep the file unreferenced.
+4. **Photos**: `script/foto <foto> assets/img/<turnier>/<jahr>/siegerfoto.jpg`, a grosses Foto (sizes in the header of `script/foto`). Embed it (and set `thumbnail-img`) only once the user confirms everyone pictured agreed to publication; until then keep the file unreferenced.
 5. **Verify**: `script/check` passes.

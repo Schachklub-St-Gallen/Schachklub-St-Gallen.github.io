@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Preview the site at http://localhost:4000, future-dated posts included; rebuilds on every file change.
+#   script/serve            serve with Jekyll 4, as CI deploys it
+#   script/serve <args…>    pass further options to jekyll serve, e.g. --port 4001
+# Runs until stopped (Ctrl-C). Writes a development build to _site: run script/check without
+# --skip-build afterwards, so it checks a production build.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source script/lib/jekyll.sh
+
+APPRAISAL=jekyll-4 jekyll_run serve --future "$@"

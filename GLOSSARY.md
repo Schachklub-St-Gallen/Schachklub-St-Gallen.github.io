@@ -46,3 +46,25 @@ _Avoid_: Rangliste (used for club tournaments), Tabelle alone
 
 **Schlusstabelle**:
 The **Zwischentabelle** of a **Gruppe** after its last **Runde**.
+
+## Youth tournaments
+
+**Kategorie**:
+An age group of a youth tournament, such as U10 or U13, with its own ranking and its own winner, the Kategoriensieger.
+_Avoid_: Turniersieger for the winner of one **Kategorie**, unless the tournament also has one overall ranking
+
+**Schachschule**:
+The Schachschule St. Gallen, led by Thomas Schoch, where many of the club's juniors train, together with children who are not club members. It is not part of the club: a Schachschüler plays "aus der Schachschule", not "für den Schachklub", unless they are also a member.
+_Avoid_: calling a Schachschüler who is not a member a club player
+
+## Photos
+
+**grosses Foto**:
+A photo that spans the whole text column of a page, such as the Siegerfoto of a Schlussbericht.
+
+**kleines Foto**:
+A photo narrower than the text column, about two thirds of its width. Every photo that is not a **grosses Foto**, those in Gastberichte included.
+
+**Bildlegende**:
+The italic line directly below a photo that says what or who is on it. On a podium photo it lists the players from left to right with their rank.
+_Avoid_: Caption, Bildunterschrift

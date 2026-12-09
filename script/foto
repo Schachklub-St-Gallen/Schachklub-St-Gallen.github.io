@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Prepare a photo for the site: turn it upright per its EXIF orientation, strip all metadata
+# (phone photos carry GPS coordinates), shrink it to the width of its size, save it as JPEG.
+#   script/foto <eingabe> <ziel.jpg>           grosses Foto, 1600 px wide
+#   script/foto --klein <eingabe> <ziel.jpg>   kleines Foto, 500 px wide
+#     eingabe: any format ImageMagick reads (JPEG, PNG, WebP, HEIC, …), whatever its file extension says
+#     ziel: ends in .jpg or .jpeg (any case); may equal eingabe, which keeps an existing photo's name
+#
+# Sizes: the theme shows an image at its own width, up to the text column (about 730 px), and
+# posts give images no width of their own. So the file's width decides how large a photo appears:
+#   grosses Foto   spans the text column, sharp on high-resolution screens:
+#                  the Siegerfoto of a Schlussbericht
+#   kleines Foto   sits in the text at 500 px: every other photo, Gastberichte included
+# A photo already narrower than its size keeps its width.
+#
+# Runs on Linux and macOS (bash 3.2). Writes only <ziel.jpg>. Needs ImageMagick (convert); exits 1
+# if it is missing or the conversion fails, 2 on wrong usage. script/check fails on a photo in assets/img that still carries GPS data
+# or is over 1 MB, so run every new photo through this script.
+set -euo pipefail
+
+usage() { echo "usage: script/foto [--klein] <eingabe> <ziel.jpg>" >&2; exit 2; }
+
+breite=1600
+if [[ "${1:-}" == --klein ]]; then breite=500; shift; fi
+[[ $# == 2 ]] || usage
+case "$2" in *.[jJ][pP][gG] | *.[jJ][pP][eE][gG]) ;; *) usage ;; esac
+command -v convert >/dev/null || { echo "script/foto: ImageMagick missing (sudo apt install imagemagick)" >&2; exit 1; }
+
+tmp=$(mktemp "${TMPDIR:-/tmp}/foto.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+# A transparent PNG or WebP gets a white background: JPEG has no transparency.
+convert "$1" -auto-orient -strip -resize "${breite}x>" -background white -alpha remove -alpha off \
+  -quality 85 "jpg:$tmp"
+mv "$tmp" "$2"
+chmod 644 "$2"
+echo "$2: $(identify -format '%wx%h' "$2"), $(du -h "$2" | cut -f1)"
