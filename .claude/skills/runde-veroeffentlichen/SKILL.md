@@ -14,11 +14,11 @@ Terms: `GLOSSARY.md`. Templates for the Rundenbeitrag: `_posts/2025-11-01-sgm-ru
 3. **Write the Rundenberichte**: one file per Mannschaft and Runde, `_includes/<smm|sgm>/<jahr>/sgN/bericht-r<runde>.md`, in the format below.
 4. **Add the Runde to each Mannschaft page**: a section `## <runde>. Runde - <TT. Monat JJJJ>` (as `## 3. Runde - 13. Dezember 2025`) with `{% include <smm|sgm>/<jahr>/sgN/bericht-r<runde>.md %}`. The sections sit below the table, newest first. Done when every Rundenbericht from step 3 is on its page.
 5. **Write the Rundenbeitrag** `_posts/<heute>-<smm|sgm>-runde-<runde>[-<runde>…].md`, as in the templates:
-   - **Title**: `<runde>. Runde SGM`, or `1. und 2. Runde SGM` for several Runden. **Subtitle**: the headline of the Runden, a win or a draw if there is one.
+   - **Title**: `<runde>. Runde <SMM|SGM>`; for several Runden `1. und 2. Runde SGM`, `7., 8. und 9. Runde SMM`. **Subtitle**: the headline of the Runden, a win or a draw if there is one.
    - **Text**: a short, factual summary of every Mannschaft's result per Runde, written as `2.5:3.5` from St. Gallen's side. Name a home or away match only when the source says which it is: the order of a pairing does not tell. Then `Alle Zwischentabellen der laufenden <SMM|SGM>-Saison findet ihr [hier](/<smm|sgm>/<jahr>/sg1).`
    - **Rundenberichte**: the includes, St. Gallen 1 first; for several Runden under `## <runde>. Runde` each. Link the Zwischentabellen, since an embedded one shows later Runden too; after the last Runde, embed the Schlusstabellen instead.
    - Propose the title, subtitle and text to the user before going on. Done when the user agrees.
-6. **Check the Zwischentabellen**: run `script/tabellen` and review its diff as in step 2 of the `tabellen-aktualisieren` skill. A change goes into this branch.
+6. **Check the Zwischentabellen**: run `script/tabellen` and review its diff as in step 2 of the `tabellen-aktualisieren` skill. A change goes into this branch; without one the tables are current. Either way, go on to step 7.
 7. **Verify**: `script/check` passes, and `script/screenshot` shows the Rundenbeitrag and one Mannschaft page as intended.
 8. **Publish**: on a new branch `bericht/<smm|sgm>-<jahr>-runde-<runde>[-<runde>…]` from `master`, commit, push, and open a PR. Done when the PR URL is in your reply to the user. Merging is the user's call.
 

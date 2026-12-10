@@ -4,8 +4,9 @@
 #   - each is included by its Mannschaft page <smm|sgm>/<jahr>/sgN/index.md;
 #   - in each match (a "### Heim - Gast (a - b)" heading with a table of Bretter), the Bretter add up
 #     to the result in the heading, and the table's head cell ("a-b", as 2½-3½ or 2.5-3.5) says the same.
-#     A Brett's result is 1-0, 0-1, ½-½ or 0-0, optionally followed by a note ("1-0 FF").
-#     Headings without a table (a spielfrei Runde) are skipped.
+#     A Brett's result is 1-0, 0-1, ½-½ or 0-0, optionally followed by a note ("1-0 FF"). Only the
+#     first table below a heading holds the Bretter; a later one (in the Teamcaptain's text) is skipped.
+#     Headings without a table (a spielfrei Runde) are skipped; Bretter above the first heading are a problem.
 #   ruby script/lib/rundenberichte.rb   prints each problem and exits 1, or exits 0 (script/check runs it)
 # test/rundenberichte_test.rb tests it.
 module Rundenberichte
@@ -31,12 +32,27 @@ module Rundenberichte
   end
 
   BRETT = /\A\|\s*\d+\s*\|/
+  ERLAUBT = [[1, 0], [0, 1], [0.5, 0.5], [0, 0]].freeze
+
+  # The lines of the first Markdown table in text.
+  def erste_tabelle(text)
+    zeilen = text.lines
+    start = zeilen.index { |l| l.start_with?("|") } or return []
+    zeilen[start..].take_while { |l| l.start_with?("|") }
+  end
 
   # Problems of one Rundenbericht's matches, each without the file name.
   def resultat_probleme(text)
-    text.split(/^### /).drop(1).flat_map do |abschnitt|
+    vorspann, *abschnitte = text.split(/^### /, -1)
+    vorspann_probleme = if vorspann.lines.any? { |l| l.match?(BRETT) }
+                          ["Brettresultate ohne Überschrift «### Heim - Gast (a - b)»"]
+                        else
+                          []
+                        end
+    vorspann_probleme + abschnitte.flat_map do |abschnitt|
       titel = abschnitt.lines.first.strip
-      zeilen = abschnitt.lines.select { |l| l.match?(BRETT) }
+      tabelle = erste_tabelle(abschnitt)
+      zeilen = tabelle.select { |l| l.match?(BRETT) }
       next [] if zeilen.empty?
 
       m = titel.match(/\((\d+(?:\.5)?) - (\d+(?:\.5)?)\)\s*\z/)
@@ -48,7 +64,7 @@ module Rundenberichte
       zeilen.each do |zeile|
         zellen = zeile.split("|").map(&:strip)
         brett = paar(zellen[4].to_s.split.first.to_s)
-        if brett.nil? || !brett.sum.between?(0, 1)
+        if brett.nil? || !ERLAUBT.include?(brett)
           fehler << "«#{titel}», Brett #{zellen[1]}: Resultat «#{zellen[4]}» unlesbar"
         else
           summe = [summe[0] + brett[0], summe[1] + brett[1]]
@@ -59,7 +75,7 @@ module Rundenberichte
       if summe != resultat
         fehler << "«#{titel}»: die Bretter ergeben #{zeigen(summe)}, nicht #{zeigen(resultat)}"
       end
-      kopf = abschnitt.lines.find { |l| l.match?(/\A\|\s*Brett\s*\|/) }
+      kopf = tabelle.find { |l| l.match?(/\A\|\s*Brett\s*\|/) }
       kopfzelle = kopf&.split("|")&.map(&:strip)&.[](4)
       if kopfzelle && paar(kopfzelle) != resultat
         fehler << "«#{titel}»: der Tabellenkopf sagt «#{kopfzelle}», nicht #{zeigen(resultat)}"
@@ -75,7 +91,8 @@ module Rundenberichte
         seite = "#{File.dirname(datei).delete_prefix('_includes/')}/index.md"
         include_pfad = datei.delete_prefix("_includes/")
         probleme = resultat_probleme(File.read(datei)).map { |p| "#{datei}: #{p}" }
-        unless File.exist?(seite) && File.read(seite).include?("{% include #{include_pfad} %}")
+        eingebunden = /\{%-?\s*include\s+#{Regexp.escape(include_pfad)}\s*-?%\}/
+        unless File.exist?(seite) && File.read(seite).match?(eingebunden)
           probleme.unshift("#{datei}: nicht eingebunden in #{seite}")
         end
         probleme

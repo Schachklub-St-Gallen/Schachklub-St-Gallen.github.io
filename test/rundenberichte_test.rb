@@ -57,6 +57,25 @@ class RundenberichteTest < Minitest::Test
                  problems(match(bretter: %w[1-0 1-1 0-1 1-0]))
   end
 
+  def test_unmoegliches_brettresultat_faellt_auf
+    assert_equal ["#{BERICHT}: «St. Gallen 2 - Réti 2 (2 - 1.5)», Brett 2: Resultat «½-0» unlesbar"],
+                 problems(match(titel: "St. Gallen 2 - Réti 2 (2 - 1.5)", kopf: "2-1½", bretter: %w[1-0 ½-0 0-1 ½-½]))
+  end
+
+  def test_zweite_tabelle_im_text_zaehlt_nicht
+    rangliste = "\nZwischenstand:\n\n| Rang | Club | MP |\n| --- | --- | --- |\n| 1 | Wil 1 | 4 |\n"
+    assert_empty problems(match + rangliste)
+  end
+
+  def test_bretter_ohne_match_ueberschrift_fallen_auf
+    ohne = match.sub("### ", "## ")
+    assert_equal ["#{BERICHT}: Brettresultate ohne Überschrift «### Heim - Gast (a - b)»"], problems(ohne)
+  end
+
+  def test_include_mit_anderer_schreibweise_besteht
+    assert_empty problems(match, "{%- include  sgm/2027/sg2/bericht-r1.md -%}\n")
+  end
+
   def test_ueberschrift_ohne_resultat_faellt_auf
     assert_equal ["#{BERICHT}: «St. Gallen 2 - Réti 2»: kein Resultat «(a - b)» am Ende der Überschrift"],
                  problems(match(titel: "St. Gallen 2 - Réti 2"))

@@ -1,1 +1,1 @@
-### St. Gallen 4 - spielfrei
+### St. Gallen 4 (spielfrei)
