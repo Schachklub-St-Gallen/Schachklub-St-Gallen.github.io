@@ -38,7 +38,7 @@ A single round-robin group within a **Liga**. The **SGM** calls it a "Zone" in p
 One match day of a **Gruppe**. Every **Mannschaft** in the group plays one match against another.
 
 **Rundenbericht**:
-A written report on one **Runde** of a **Mannschaft**, shown on its page under that Runde.
+The result of one **Mannschaft** in one **Runde**: its match with every board's result, sometimes followed by a text from the **Teamcaptain**, or a note that the Mannschaft was spielfrei. Shown on the Mannschaft's page under that Runde.
 _Avoid_: Bericht alone
 
 **Zwischentabelle**:

@@ -1,6 +1,6 @@
 ### St. Gallen 3 - Wil 1 (1.5 - 4.5)
 
-| Brett | St. Gallen 3               | Wil 1                     | 1½-½ |
+| Brett | St. Gallen 3               | Wil 1                     | 1½-4½ |
 |-------|----------------------------|---------------------------|------|
 | 1     | Linda Thöny (1790)         | Christian Jentgens (1884) | 0-1  |
 | 2     | Ludwig Sapulowitsch (1532) | Peter Fässler (1799)      | 0-1  |

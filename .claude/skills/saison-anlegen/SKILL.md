@@ -16,6 +16,6 @@ description: "Set up a new SMM or SGM Saison: Mannschaft pages, Teamcaptains, me
    - In the PDF each team is listed by its number and name (e.g. "14101 St. Gallen 1"), followed by its venue and then its Teamcaptain. Check that the PDF's group for each team matches the page's group text.
    - Publish names only: never the phone numbers or email addresses that the PDF also lists.
 3. **Zwischentabellen**: run `script/tabellen`. Done when it exits 0 and every new Mannschaft has a table under `_data/tabellen/<wettbewerb>/<jahr>/`.
-4. **Review** `git diff` and the new pages. Every page should have its group, its Teamcaptain and its table, and the menu entry in `_config.yml` should point to the new season. Don't add Runde sections: one is added along with each Rundenbericht.
+4. **Review** `git diff` and the new pages. Every page should have its group, its Teamcaptain and its table, and the menu entry in `_config.yml` should point to the new season. Leave out Runde sections: the `runde-veroeffentlichen` skill adds them with the Rundenberichte.
 5. **Verify**: `script/check` passes. It fails while a page still says `TEAMCAPTAIN`, but only after the build and link check, so in the "leave it for the user" case it is enough that this is its only failure: say so and go on.
 6. **Publish**: on a new branch `saison/<wettbewerb>-<jahr>`, commit, push, and open a PR against `master` that names each Mannschaft with its group and Teamcaptain. Done when the PR URL is in your reply to the user. Merging is the user's call.
