@@ -20,6 +20,14 @@ Livio Ciardo.
 
 {% include tabelle.html wettbewerb="sgm" jahr=2027 team=3 %}
 
+## 2. Runde - 21. November 2026
+
+{% include sgm/2027/sg3/bericht-r2.md %}
+
+## 1. Runde - 14. November 2026
+
+{% include sgm/2027/sg3/bericht-r1.md %}
+
 <style>
 table th, table td:nth-of-type(4) {
     white-space: nowrap;

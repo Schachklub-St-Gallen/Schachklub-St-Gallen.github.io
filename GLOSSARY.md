@@ -38,7 +38,7 @@ A single round-robin group within a **Liga**. The **SGM** calls it a "Zone" in p
 One match day of a **Gruppe**. Every **Mannschaft** in the group plays one match against another.
 
 **Rundenbericht**:
-A written report on one **Runde** of a **Mannschaft**, shown on its page under that Runde.
+The result of one **Mannschaft** in one **Runde**: its match with every board's result, sometimes followed by a text from the **Teamcaptain**, or a note that the Mannschaft was spielfrei. Shown on the Mannschaft's page under that Runde.
 _Avoid_: Bericht alone
 
 **Zwischentabelle**:
@@ -58,7 +58,11 @@ _Avoid_: Bericht alone
 The club's post on a finished club tournament, such as the Stadtmeisterschaft, naming its winner.
 _Avoid_: Bericht alone, Gastbericht (a Schlussbericht is not written by a guest author)
 
-A Rundenbericht (see Team championships) is the third kind of report. "Bericht" alone names none of them in particular.
+**Rundenbeitrag**:
+The news post on one or more **Runden** of a **Saison**, gathering the **Rundenberichte** of all **Mannschaften** for those Runden.
+_Avoid_: Bericht alone, Rundenbericht (that is one Mannschaft's report on one Runde)
+
+A Rundenbericht (see Team championships) is another kind of report. "Bericht" alone names none of them in particular.
 
 ## Youth tournaments
 
