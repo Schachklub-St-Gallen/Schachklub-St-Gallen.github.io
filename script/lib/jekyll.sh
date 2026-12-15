@@ -27,9 +27,11 @@ jekyll_run() {
     bundle exec appraisal install
     bundle exec appraisal ${APPRAISAL:-} jekyll "$@"
   else
-    local gemfile
-    gemfile=$(mktemp -d)/Gemfile
-    trap 'rm -rf "$(dirname "$gemfile")"' EXIT
+    local dir gemfile
+    dir=$(mktemp -d)
+    gemfile=$dir/Gemfile
+    # Expanded now: the trap runs after this function returns, when its locals are gone.
+    trap "rm -rf '$dir'" EXIT
     cat > "$gemfile" <<EOF
 eval_gemfile "$PWD/Gemfile"
 %w[bigdecimal ostruct csv base64 logger json observer].each { |g| gem g }
