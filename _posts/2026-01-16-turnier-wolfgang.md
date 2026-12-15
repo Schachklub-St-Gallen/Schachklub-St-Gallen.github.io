@@ -47,5 +47,5 @@ Interview mit Wolfgang zum Thema Geisteslehre:
 Tagblatt-Artikel zu Wolfgangs 80. Geburtstag:
 [«Der Mann, der Schach spricht»](https://www.tagblatt.ch/ostschweiz/stgallen/der-mann-der-schach-spricht-ld.306378){:target="_blank"}
 
-Schlusstabelle Rapidturnier zu Ehren von Wolfgang Eisenbeiss:
-[Schlusstabelle](/turniere/rapidturnier/2026/01){:target="_blank"}
+Schlussrangliste Rapidturnier zu Ehren von Wolfgang Eisenbeiss:
+[Schlussrangliste](/turniere/rapidturnier/2026/01){:target="_blank"}
