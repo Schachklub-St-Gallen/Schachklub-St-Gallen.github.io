@@ -16,13 +16,27 @@ class ScreenshotTest < Minitest::Test
     %(<!DOCTYPE html><html><body style="margin:0"><div style="height:#{hoehe}px"></div></body></html>)
   end
 
+  # A Rangliste box 300 px wide around a 600 px table, as the theme lays it out: it scrolls sideways.
+  def breite_rangliste
+    %(<!DOCTYPE html><html><body style="margin:0"><div class="results-table" style="width:300px;overflow-x:auto">) +
+      %(<table style="width:600px"><tr><td>1</td></tr></table></div></body></html>)
+  end
+
+  # A hidden one (a tab not shown) and one that fits: neither warns.
+  def ruhige_ranglisten
+    %(<!DOCTYPE html><html><body style="margin:0">) +
+      %(<div class="results-table" style="display:none;width:300px;overflow-x:auto"><table style="width:600px"><tr><td>1</td></tr></table></div>) +
+      %(<div class="results-table" style="width:700px;overflow-x:auto"><table style="width:600px"><tr><td>1</td></tr></table></div></body></html>)
+  end
+
   def screenshot(*args)
     Dir.mktmpdir do |dir|
       site = File.join(dir, "site")
-      FileUtils.mkdir_p(File.join(site, "2026-12-07-probe"))
-      FileUtils.mkdir_p(File.join(site, "turniere"))
-      File.write(File.join(site, "2026-12-07-probe", "index.html"), seite(3000))
-      File.write(File.join(site, "turniere", "index.html"), seite(1200))
+      { "2026-12-07-probe" => seite(3000), "turniere" => seite(1200),
+        "breit" => breite_rangliste, "ruhig" => ruhige_ranglisten }.each do |pfad, html|
+        FileUtils.mkdir_p(File.join(site, pfad))
+        File.write(File.join(site, pfad, "index.html"), html)
+      end
       ziel = File.join(dir, "bild.png")
       out, status = Open3.capture2e(SCRIPT, "--site", site, *args, ziel)
       skip "no Chrome" if out.include?("no Chrome found")
@@ -42,6 +56,30 @@ class ScreenshotTest < Minitest::Test
     status, out, size = screenshot("/turniere/")
     assert_equal 0, status, out
     assert_equal [1280, 1200], size
+  end
+
+  def test_shoots_at_the_width_given
+    status, out, size = screenshot("--breite", "800", "/turniere/")
+    assert_equal 0, status, out
+    assert_equal 800, size[0]
+  end
+
+  def test_rejects_a_width_headless_chrome_cannot_lay_out
+    _, status = Open3.capture2e(SCRIPT, "--breite", "375", "/turniere/", "bild.png")
+    assert_equal 2, status.exitstatus
+  end
+
+  def test_warns_about_a_rangliste_that_scrolls_sideways
+    status, out, size = screenshot("/breit/")
+    assert_equal 0, status, out
+    assert_includes out, "/breit/: .results-table box 1 is 600 px wide but shows 300 px"
+    refute_nil size
+  end
+
+  def test_stays_quiet_about_hidden_and_fitting_ranglisten
+    status, out, = screenshot("/ruhig/")
+    assert_equal 0, status, out
+    refute_includes out, "scrolls sideways"
   end
 
   def test_fails_on_a_page_the_site_does_not_have

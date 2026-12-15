@@ -2,7 +2,7 @@
 # Push the current branch to origin and open a pull request for it against master of the club's repo.
 #   script/pr --title <titel> --body <text>        any further options go to gh pr create as they are
 #   script/pr --title <titel> --body-file <datei>
-# Prints the PR's URL.
+# Prints the PR's URL. Write the body with the pr skill: Summary, Evidence (before/after), Merge Danger.
 #
 # Names the repo explicitly: this clone also has an `upstream` remote, the beautiful-jekyll theme
 # (daattali/beautiful-jekyll), and gh may resolve to it and open the PR there.

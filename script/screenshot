@@ -3,12 +3,17 @@
 #   script/screenshot <seite> <ziel.png>                 build the site into _site, then shoot
 #   script/screenshot --site <dir> <seite> <ziel.png>    shoot a site already built in <dir>, e.g.
 #                                                        --site _site while script/serve is running
+#   script/screenshot --breite <px> ...                  a window <px> wide instead of 1280, at least
+#                                                        500: headless Chrome lays out no narrower
 #     seite: a post (_posts/2026-12-07-maedchen-rapidmeisterschaft.md) or a URL path (/turniere/)
 #     ziel: ends in .png
 #
 # Serves the site on a free port of 127.0.0.1 for as long as it runs, and stops that server again.
-# The page is measured at 1280 px wide, with its images loaded, and shot at that height (at most
+# The page is measured at that width, with its images loaded, and shot at its height (at most
 # 16000 px; a taller page is cut off there, with a warning).
+# Warns, one line each, when the page is wider than the window or a visible .results-table box
+# (a Rangliste or pairing table) is wider than it shows, so it scrolls sideways: with the box's
+# full and shown width and where it sits. The image is still written; the exit status stays 0.
 # Builds like script/serve (Jekyll 4, future posts included) and writes only _site and <ziel.png>.
 # Runs on Linux and macOS (bash 3.2). Needs Google Chrome or Chromium (CHROME names another
 # binary), python3 and curl, and to build, Ruby from .ruby-version. Exits 1 if one is missing, the
@@ -16,15 +21,21 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-usage() { echo "usage: script/screenshot [--site <dir>] <seite> <ziel.png>" >&2; exit 2; }
+usage() { echo "usage: script/screenshot [--site <dir>] [--breite <px>] <seite> <ziel.png>" >&2; exit 2; }
 fail() { echo "script/screenshot: $*" >&2; exit 1; }
 
 site=
-if [[ "${1:-}" == --site ]]; then
+breite=1280
+while [[ "${1:-}" == --* ]]; do
   [[ $# -ge 2 ]] || usage
-  site=$2
+  case "$1" in
+    --site) site=$2 ;;
+    --breite) breite=$2 ;;
+    *) usage ;;
+  esac
   shift 2
-fi
+done
+[[ "$breite" =~ ^[0-9]+$ ]] && (( breite >= 500 )) || usage
 [[ $# == 2 ]] || usage
 seite=$1
 ziel=$2
@@ -60,15 +71,33 @@ server=
 # wait reaps the server, so bash does not report it as "Terminated" with its whole source.
 trap '[[ -n "$server" ]] && { kill "$server" 2>/dev/null; wait "$server" 2>/dev/null || true; }; rm -rf "$tmp"' EXIT
 
-# Serves <site>, and at /__hoehe?<pfad> a page that loads <pfad> in a 1280 px frame and, once its
-# images are loaded, writes the page's height into its own body for --dump-dom to read.
+# Serves <site>, and at /__hoehe?<breite>&<pfad> a page that loads <pfad> in a frame <breite> px
+# wide and, once its images are loaded, writes into its own body for --dump-dom to read: the page's
+# height, and a line "UEBERLAUF <was> <voll> <sichtbar> <links> <rechts>" for the page, if wider
+# than the frame, and for each visible .results-table box that scrolls sideways.
 python3 -I -c '
 import functools, http.server, sys
 site, portdatei = sys.argv[1], sys.argv[2]
-MESSEN = b"""<!DOCTYPE html><body><iframe id="f" scrolling="no" style="width:1280px;height:800px;border:0"></iframe>
+MESSEN = b"""<!DOCTYPE html><body><iframe id="f" scrolling="no" style="height:800px;border:0"></iframe>
+<pre id="u"></pre>
 <script>
-f.onload = () => document.body.setAttribute("data-hoehe", f.contentDocument.documentElement.scrollHeight);
-f.src = decodeURIComponent(location.search.slice(1));
+const [breite, ...rest] = location.search.slice(1).split("&");
+f.style.width = breite + "px";
+f.onload = () => {
+  const d = f.contentDocument, zeilen = [], seite = d.documentElement.scrollWidth;
+  if (seite > +breite) zeilen.push(["UEBERLAUF", "Seite", seite, breite, 0, seite]);
+  d.querySelectorAll(".results-table").forEach((box, i) => {
+    if (box.offsetParent === null) return;
+    // The box scrolls, or the table in it does (the theme makes every table a scrolling block).
+    const t = [box, ...box.querySelectorAll("table")].find(e => e.scrollWidth > e.clientWidth + 1);
+    if (!t) return;
+    const r = t.getBoundingClientRect();
+    zeilen.push(["UEBERLAUF", "Tabelle" + (i + 1), t.scrollWidth, t.clientWidth, Math.round(r.left), Math.round(r.right)]);
+  });
+  u.textContent = zeilen.map(z => z.join(" ")).join("\\n");
+  document.body.setAttribute("data-hoehe", d.documentElement.scrollHeight);
+};
+f.src = decodeURIComponent(rest.join("&"));
 </script></body>"""
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -99,15 +128,22 @@ shoot() {
     --user-data-dir="$tmp/profil" --virtual-time-budget=10000 "$@" 2>/dev/null || true
 }
 
-hoehe=$(shoot --window-size=1280,800 --dump-dom "$basis/__hoehe?$pfad" \
-  | sed -n 's/.*data-hoehe="\([0-9]*\)".*/\1/p' | head -1)
+shoot --window-size="$breite,800" --dump-dom "$basis/__hoehe?$breite&$pfad" > "$tmp/mass.html"
+hoehe=$(sed -n 's/.*data-hoehe="\([0-9]*\)".*/\1/p' "$tmp/mass.html" | head -1)
 [[ -n "$hoehe" ]] || fail "$pfad: could not measure the page"
+{ grep -o 'UEBERLAUF [^ <]* [0-9]* [0-9]* -\{0,1\}[0-9]* -\{0,1\}[0-9]*' "$tmp/mass.html" || true; } \
+  | while read -r _ was voll sichtbar links rechts; do
+      case "$was" in
+        Seite) echo "script/screenshot: $pfad is $voll px wide, wider than the $breite px window" >&2 ;;
+        *) echo "script/screenshot: $pfad: .results-table box ${was#Tabelle} is $voll px wide but shows $sichtbar px (x $links-$rechts); it scrolls sideways" >&2 ;;
+      esac
+    done
 if (( hoehe > 16000 )); then
   echo "script/screenshot: $pfad is $hoehe px tall; the screenshot ends at 16000 px" >&2
   hoehe=16000
 fi
 
-shoot --window-size="1280,$hoehe" --screenshot="$tmp/bild.png" "$basis$pfad" >/dev/null
+shoot --window-size="$breite,$hoehe" --screenshot="$tmp/bild.png" "$basis$pfad" >/dev/null
 [[ -s "$tmp/bild.png" ]] || fail "$pfad: Chrome took no screenshot"
 mv "$tmp/bild.png" "$ziel"
-echo "$ziel: 1280x$hoehe"
+echo "$ziel: ${breite}x$hoehe"
