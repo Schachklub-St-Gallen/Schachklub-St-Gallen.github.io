@@ -35,8 +35,6 @@ let BeautifulJekyllJS = {
 
     BeautifulJekyllJS.initSearch();
 
-    BeautifulJekyllJS.initTableResizer();
-
     // append .table to all tables for bootstrap styles
     $('table').addClass('table');
   },
@@ -144,43 +142,6 @@ let BeautifulJekyllJS = {
         $("body").removeClass("overflow-hidden");
       }
     });
-  },
-
-  initTableResizer : function() {
-    function centerSingleTable(table) {
-      const tableWidth = table.offsetWidth;
-      const tBody = table.querySelector('tbody');
-      const tBodyWidth = tBody.offsetWidth;
-      const parentOffsetWidth = table.parentElement.offsetWidth;
-      const marginLeft = (parentOffsetWidth - Math.min(tableWidth, tBodyWidth)) / 2;
-      table.style.marginLeft = `${marginLeft}px`;
-    }
-
-    function centerTableWhenVisible(table) {
-      const observer = new MutationObserver(() => {
-        if (table.offsetParent !== null) { // it's now visible
-          centerSingleTable(table);
-          observer.disconnect();
-        }
-      });
-
-      observer.observe(table.parentElement, { attributes: true, attributeFilter: ['style', 'class'] });
-    }
-
-    function centerAllTables() {
-      const tables = document.querySelectorAll('.centered-table-large');
-      tables.forEach(table => {
-        if (table.offsetParent !== null) {
-          centerSingleTable(table);
-        } else {
-          centerTableWhenVisible(table);
-        }
-      });
-    }
-
-    // Run on load and on resize
-    window.addEventListener('load', centerAllTables);
-    window.addEventListener('resize', centerAllTables);
   }
 };
 

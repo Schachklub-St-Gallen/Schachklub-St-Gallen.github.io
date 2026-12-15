@@ -1157,7 +1157,8 @@ pre {
 .results-table tr.g1b      { border-color: black; color: black; background:#f1f1f1; font-weight: bold; }
 .results-table tr.g1       { border-color: black; color: black; background:#ffffff;}
 .results-table tr.g2       { border-color: black; color: black; background:#f8f8f8;}
-.results-table td          { font-family: "Verdana", "Arial", monospace; margin-left:1px; padding-left: 5px; padding-right: 5px}
+/* 6px a side, not the theme's 13px (table tr td, !important): a Rangliste has some 25 columns. */
+.results-table td          { font-family: "Verdana", "Arial", monospace; margin-left:1px; padding-left: 6px !important; padding-right: 6px !important}
 .results-table td.l        { text-align: left}
 .results-table td.c        { text-align: center}
 .results-table td.r        { text-align: right}
@@ -1167,34 +1168,14 @@ pre {
 .results-table [align="center"] { text-align: center; }
 .results-table [align="right"]  { text-align: right; }
 
-@media (min-width: 768px) {
-    .centered-table-large {
-        width: 90vw;
-    }
-}
-
-@media (min-width: 992px) {
-    .centered-table-large {
-        width: 90vw;
-    }
-}
-
-@media (min-width: 1200px) {
-    .centered-table-large {
-        width: 90vw;
-    }
-}
-
-@media (min-width: 1600px) {
-    .centered-table-large {
-        width: 84vw;
-    }
-}
-
-@media (min-width: 2000px) {
-    .centered-table-large {
-        width: 78vw;
-    }
+/* A wide Rangliste: as wide as its table, at most 90vw, centered on the page even where that is
+   wider than the text column; it scrolls sideways below that. */
+.centered-table-large {
+    width: max-content;
+    max-width: 90vw;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 .sponsoring-logos {

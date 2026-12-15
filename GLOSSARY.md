@@ -58,6 +58,10 @@ The **Zwischentabelle** of a **Gruppe** after its last **Runde**.
 One of the club's regular one-evening rapid tournaments on a Monday club night, sometimes with a seasonal name such as "Weihnachts-Rapidturnier". It has a winner but awards no title.
 _Avoid_: Rapidmeisterschaft (that names a title tournament, such as the Mädchen-Rapidmeisterschaft)
 
+**Schlussrangliste**:
+The final ranking of a club tournament: every player's rank, round results, points and tiebreaks.
+_Avoid_: Schlusstabelle (that is a **Gruppe**'s final standings in the **SMM** or **SGM**)
+
 ## Berichte
 
 **Gastbericht**:

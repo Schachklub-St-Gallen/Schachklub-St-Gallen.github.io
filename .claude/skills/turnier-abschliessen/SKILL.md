@@ -8,7 +8,7 @@ A title tournament (Stadtmeisterschaft, Klubmeisterschaft, …) has a page at `t
 ## Steps
 
 1. **Schlussrangliste**: save the Swiss-Manager export to a file and run `script/rangliste <export> <ziel.html>`. It writes the club's table markup and checks that results add up and every game is in both players' rows: a problem it reports is a misread export, so fix the input, never the check.
-   - **Ziel**: title tournament: `_includes/turniere/<turnier>/<jahr>/resultate.html`; with round results too, split into tab nav in `resultate.html` plus `schlussrangliste.html`, `runde-N.html`, as the previous year does. Rapidturnier: `_includes/turniere/rapidturnier/<jahr>/<monat>/schlusstabelle.html`.
+   - **Ziel**: title tournament: `_includes/turniere/<turnier>/<jahr>/resultate.html`; with round results too, split into tab nav in `resultate.html` plus `schlussrangliste.html`, `runde-N.html`, as the previous year does. Rapidturnier: `_includes/turniere/rapidturnier/<jahr>/<monat>/schlussrangliste.html`.
    - **Opponents**: the export's round columns give the opponent's rank (Rg.), not the Startnummer. Read games through the rank when writing about them.
    - **Names**: keep "Nachname Vorname" from the Swiss-Manager export, but spell each player as the repo already does (`grep` the surname): the export can carry typos.
    - **Verein**: the export leaves it empty for some club members. A player in a St. Gallen SMM lineup (`_includes/smm/<jahr>/sg*/`) is a member of "St. Gallen Sk". Check there before searching the web.
