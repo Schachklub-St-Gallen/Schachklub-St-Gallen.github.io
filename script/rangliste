@@ -3,7 +3,7 @@
 
 # Turn a Swiss-Manager Rangliste export into a table include for a tournament post or page.
 #   script/rangliste <export.html> <ziel.html>
-#   e.g. script/rangliste ~/Downloads/rangliste.html _includes/turniere/rapidturnier/2026/12/schlusstabelle.html
+#   e.g. script/rangliste ~/Downloads/rangliste.html _includes/turniere/rapidturnier/2026/12/schlussrangliste.html
 #     export: the HTML file Swiss-Manager writes, UTF-8 or Windows-1252; a pasted export saved to a file works too
 #     ziel: the include to write; its folder is created
 #

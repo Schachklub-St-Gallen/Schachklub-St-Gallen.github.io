@@ -21,4 +21,4 @@ Sebastian Hoffmann folgen mit je 3.5 Punkten, die Buchholz-Wertung entschied zug
 
 Herzliche Gratulation!
 
-{% include turniere/rapidturnier/2026/12/schlusstabelle.html %}
+{% include turniere/rapidturnier/2026/12/schlussrangliste.html %}

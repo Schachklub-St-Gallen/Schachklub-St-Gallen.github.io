@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Turns a Swiss-Manager Rangliste export (HTML, "Tabelle nach Wertung" or a plain Rangliste) into the
-# club's table include, the markup of _includes/turniere/rapidturnier/2026/03/schlusstabelle.html:
+# club's table include, the markup of _includes/turniere/rapidturnier/2026/03/schlussrangliste.html:
 # a results-table div, class s1, header row g1b, then rows g1/g2 in turn. The FED column and the
 # export's widths and styles are dropped; every other cell keeps its text, entities included.
 #
