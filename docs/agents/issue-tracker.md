@@ -14,7 +14,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
 
-The repo is `Schachklub-St-Gallen/Schachklub-St-Gallen.github.io` (the `origin` remote). This clone also has an `upstream` remote pointing at the `daattali/beautiful-jekyll` theme, so `gh` can't reliably guess the repo on its own. The local default is set with `gh repo set-default`; on a fresh clone, run that first or pass `-R Schachklub-St-Gallen/Schachklub-St-Gallen.github.io`. Never create issues or labels on the upstream theme repo.
+The repo is `Schachklub-St-Gallen/Schachklub-St-Gallen.github.io` (the `origin` remote). This clone also has an `upstream` remote pointing at the `daattali/beautiful-jekyll` theme, so `gh` may resolve to the theme. Pass `-R Schachklub-St-Gallen/Schachklub-St-Gallen.github.io` to every `gh issue` and `gh label` command, and open PRs with `script/pr`, which names the repo itself.
 
 ## Pull requests as a triage surface
 

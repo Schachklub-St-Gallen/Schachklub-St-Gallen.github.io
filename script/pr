@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Push the current branch to origin and open a pull request for it against master of the club's repo.
+#   script/pr --title <titel> --body <text>        any further options go to gh pr create as they are
+#   script/pr --title <titel> --body-file <datei>
+# Prints the PR's URL.
+#
+# Names the repo explicitly: this clone also has an `upstream` remote, the beautiful-jekyll theme
+# (daattali/beautiful-jekyll), and gh may resolve to it and open the PR there.
+# Exits 1 on master or a detached HEAD (commit on a branch first), or when push or gh fails;
+# 2 without arguments.
+set -euo pipefail
+
+repo=Schachklub-St-Gallen/Schachklub-St-Gallen.github.io
+
+[[ $# -gt 0 ]] || { echo "usage: script/pr --title <titel> --body <text> | --body-file <datei>" >&2; exit 2; }
+branch=$(git symbolic-ref --quiet --short HEAD) || { echo "script/pr: detached HEAD, check out a branch" >&2; exit 1; }
+[[ "$branch" != master ]] || { echo "script/pr: on master, commit on a new branch first" >&2; exit 1; }
+
+git push --quiet --set-upstream origin "$branch"
+gh pr create --repo "$repo" --base master --head "$branch" "$@"

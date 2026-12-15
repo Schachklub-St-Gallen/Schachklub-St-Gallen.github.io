@@ -13,4 +13,4 @@ description: "Update the SMM and SGM Zwischentabellen from swisschess.ch and ope
 2. **Review** `git diff _data/tabellen`. Done when every changed file's change is a played Runde: new points, new ranks, or `schluss: true` after the last Runde. Report anything else (a team renamed or vanished, points going down) to the user before going on.
    - No diff: tell the user the tables are current and stop, or, after a `HINWEIS` line, that swisschess has not entered the Runde the pages show yet, so the tables need another run later.
 3. **Verify**: `script/check` passes.
-4. **Publish**: on a new branch `tabellen/<datum>`, commit `_data/tabellen` with a message naming the updated teams, push, and open a PR against `master`. Done when the PR URL is in your reply to the user. Merging is the user's call.
+4. **Publish**: on a new branch `tabellen/<datum>`, commit `_data/tabellen` with a message naming the updated teams, and open a PR with `script/pr`. Done when the PR URL is in your reply to the user. Merging is the user's call.

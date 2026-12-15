@@ -1,0 +1,42 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Turn a Swiss-Manager Rangliste export into a table include for a tournament post or page.
+#   script/rangliste <export.html> <ziel.html>
+#   e.g. script/rangliste ~/Downloads/rangliste.html _includes/turniere/rapidturnier/2026/12/schlusstabelle.html
+#     export: the HTML file Swiss-Manager writes, UTF-8 or Windows-1252; a pasted export saved to a file works too
+#     ziel: the include to write; its folder is created
+#
+# What it keeps, drops and checks: see the header of script/lib/rangliste.rb. In short, with round
+# columns every row's results must add up to its points, and every game must appear in both players'
+# rows (the opponent column is the opponent's rank).
+# Writes only <ziel.html>. Exits 1 without writing when a check fails or no table is found, printing
+# each problem; 2 on wrong usage.
+
+require "fileutils"
+require_relative "lib/rangliste"
+
+unless ARGV.size == 2 && ARGV[1].end_with?(".html")
+  warn "usage: script/rangliste <export.html> <ziel.html>"
+  exit 2
+end
+export, ziel = ARGV
+
+html = File.binread(export).force_encoding("UTF-8")
+html = html.force_encoding("Windows-1252").encode("UTF-8") unless html.valid_encoding?
+
+begin
+  ausgabe, probleme = Rangliste.umwandeln(html)
+rescue ArgumentError => e
+  warn "script/rangliste: #{export}: #{e.message}"
+  exit 1
+end
+unless probleme.empty?
+  warn "script/rangliste: #{export}: nichts geschrieben"
+  probleme.each { |p| warn "  #{p}" }
+  exit 1
+end
+
+FileUtils.mkdir_p(File.dirname(ziel))
+File.write(ziel, ausgabe)
+puts ziel

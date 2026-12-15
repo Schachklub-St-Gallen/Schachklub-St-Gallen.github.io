@@ -13,7 +13,7 @@ A Gastbericht is the author's text: it goes on the site nearly word for word, si
 2. **Check the facts** on chess-results.com (the report's links, or a search for the tournament): date, place, ranks and points of every club player named. Done when each number in the post matches the Rangliste, or the mismatch is a question for the user.
 3. **Ask the user** only what the conventions below leave open: title and subtitle (propose them from the mail's subject and the report's first line), a mismatch from step 2, a photo whose subject you cannot tell apart. Done when every open question has an answer.
 4. **Write the post** `_posts/<maildatum>-<slug>.md` (`layout: post`, `title`, `subtitle`, `thumbnail-img`) and prepare each photo with `script/foto --klein <anhang> assets/img/<maildatum>-<slug>[-<motiv>].jpg`. Then look at the post as rendered with `script/screenshot <post> <datei>.png`, again after every change to a photo. Done when `script/check` passes and the latest screenshot shows each Bildlegende alone on the line directly below its photo.
-5. **Publish**: on a new branch from `master`, commit the post and photos, push, and open a PR. Done when the PR URL and the requests from step 1 are in your reply to the user. Merging is the user's call.
+5. **Publish**: on a new branch from `master`, commit the post and photos, and open a PR with `script/pr`. Done when the PR URL and the requests from step 1 are in your reply to the user. Merging is the user's call.
 
 ## Conventions
 
