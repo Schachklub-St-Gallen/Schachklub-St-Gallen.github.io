@@ -13,7 +13,8 @@
 # 16000 px; a taller page is cut off there, with a warning).
 # Warns, one line each, when the page is wider than the window or a visible .results-table box
 # (a Rangliste or pairing table) is wider than it shows, so it scrolls sideways: with the box's
-# full and shown width and where it sits. The image is still written; the exit status stays 0.
+# number among the visible ones, its full and shown width, and its left and right edge. Boxes in a
+# tab not shown are not checked. The image is still written; the exit status stays 0.
 # Builds like script/serve (Jekyll 4, future posts included) and writes only _site and <ziel.png>.
 # Runs on Linux and macOS (bash 3.2). Needs Google Chrome or Chromium (CHROME names another
 # binary), python3 and curl, and to build, Ruby from .ruby-version. Exits 1 if one is missing, the
@@ -73,31 +74,32 @@ trap '[[ -n "$server" ]] && { kill "$server" 2>/dev/null; wait "$server" 2>/dev/
 
 # Serves <site>, and at /__hoehe?<breite>&<pfad> a page that loads <pfad> in a frame <breite> px
 # wide and, once its images are loaded, writes into its own body for --dump-dom to read: the page's
-# height, and a line "UEBERLAUF <was> <voll> <sichtbar> <links> <rechts>" for the page, if wider
-# than the frame, and for each visible .results-table box that scrolls sideways.
+# height, a line "SEITE <breite>" if the page is wider than the frame, and a line
+# "BOX <nr> <voll> <sichtbar> <links> <rechts>" for each visible .results-table box that scrolls
+# sideways, <nr> counting the visible boxes from 1.
 python3 -I -c '
 import functools, http.server, sys
 site, portdatei = sys.argv[1], sys.argv[2]
 MESSEN = b"""<!DOCTYPE html><body><iframe id="f" scrolling="no" style="height:800px;border:0"></iframe>
-<pre id="u"></pre>
+<pre id="ueberlauf"></pre>
 <script>
-const [breite, ...rest] = location.search.slice(1).split("&");
+const [breite, ...pfadTeile] = location.search.slice(1).split("&");
 f.style.width = breite + "px";
 f.onload = () => {
   const d = f.contentDocument, zeilen = [], seite = d.documentElement.scrollWidth;
-  if (seite > +breite) zeilen.push(["UEBERLAUF", "Seite", seite, breite, 0, seite]);
-  d.querySelectorAll(".results-table").forEach((box, i) => {
-    if (box.offsetParent === null) return;
+  if (seite > +breite) zeilen.push(`SEITE ${seite}`);
+  const sichtbare = [...d.querySelectorAll(".results-table")].filter(box => box.offsetParent !== null);
+  sichtbare.forEach((box, i) => {
     // The box scrolls, or the table in it does (the theme makes every table a scrolling block).
-    const t = [box, ...box.querySelectorAll("table")].find(e => e.scrollWidth > e.clientWidth + 1);
-    if (!t) return;
-    const r = t.getBoundingClientRect();
-    zeilen.push(["UEBERLAUF", "Tabelle" + (i + 1), t.scrollWidth, t.clientWidth, Math.round(r.left), Math.round(r.right)]);
+    const scrollend = [box, ...box.querySelectorAll("table")].find(e => e.scrollWidth > e.clientWidth + 1);
+    if (!scrollend) return;
+    const r = scrollend.getBoundingClientRect();
+    zeilen.push(`BOX ${i + 1} ${scrollend.scrollWidth} ${scrollend.clientWidth} ${Math.round(r.left)} ${Math.round(r.right)}`);
   });
-  u.textContent = zeilen.map(z => z.join(" ")).join("\\n");
+  ueberlauf.textContent = zeilen.join("\\n");
   document.body.setAttribute("data-hoehe", d.documentElement.scrollHeight);
 };
-f.src = decodeURIComponent(rest.join("&"));
+f.src = decodeURIComponent(pfadTeile.join("&"));
 </script></body>"""
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -131,12 +133,12 @@ shoot() {
 shoot --window-size="$breite,800" --dump-dom "$basis/__hoehe?$breite&$pfad" > "$tmp/mass.html"
 hoehe=$(sed -n 's/.*data-hoehe="\([0-9]*\)".*/\1/p' "$tmp/mass.html" | head -1)
 [[ -n "$hoehe" ]] || fail "$pfad: could not measure the page"
-{ grep -o 'UEBERLAUF [^ <]* [0-9]* [0-9]* -\{0,1\}[0-9]* -\{0,1\}[0-9]*' "$tmp/mass.html" || true; } \
-  | while read -r _ was voll sichtbar links rechts; do
-      case "$was" in
-        Seite) echo "script/screenshot: $pfad is $voll px wide, wider than the $breite px window" >&2 ;;
-        *) echo "script/screenshot: $pfad: .results-table box ${was#Tabelle} is $voll px wide but shows $sichtbar px (x $links-$rechts); it scrolls sideways" >&2 ;;
-      esac
+{ grep -o 'SEITE [0-9][0-9]*' "$tmp/mass.html" || true; } | while read -r _ voll; do
+  echo "script/screenshot: $pfad is $voll px wide, wider than the $breite px window" >&2
+done
+{ grep -o 'BOX [0-9][0-9]* [0-9][0-9]* [0-9][0-9]* -\{0,1\}[0-9]* -\{0,1\}[0-9]*' "$tmp/mass.html" || true; } \
+  | while read -r _ nr voll sichtbar links rechts; do
+      echo "script/screenshot: $pfad: .results-table box $nr is $voll px wide but shows $sichtbar px (x $links-$rechts); it scrolls sideways" >&2
     done
 if (( hoehe > 16000 )); then
   echo "script/screenshot: $pfad is $hoehe px tall; the screenshot ends at 16000 px" >&2

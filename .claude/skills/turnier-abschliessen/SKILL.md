@@ -19,5 +19,5 @@ A title tournament (Stadtmeisterschaft, Klubmeisterschaft, …) has a page at `t
    - Title tournament: the Schlussbericht, `_posts/<datum>-<turnier>-<jahr>-schlussbericht.md`, title "<Sieger> ist <Turnier>meister <jahr>!".
    - Rapidturnier: `_posts/<datum>-rapid.md`, title "Rapidturnier vom <Spieldatum>" (or its seasonal name, such as "Weihnachts-Rapidturnier <jahr>"), the podium with points, then the table include.
 4. **Photos**: `script/foto <foto> assets/img/<turnier>/<jahr>/siegerfoto.jpg`, a grosses Foto (sizes in the header of `script/foto`). Embed it (and set `thumbnail-img`) only once the user confirms everyone pictured agreed to publication; until then keep the file unreferenced.
-5. **Verify**: `script/check` passes, and `script/screenshot` of the post (and of the tournament page, for a title tournament) prints no warning and shows the Schlussrangliste whole.
+5. **Verify**: done when `script/check` passes and `script/screenshot` of each page the change adds or edits prints no warning and shows the page as intended.
 6. **Publish**: on a new branch from `master`, commit, and open a PR with `script/pr`. Done when the PR URL is in your reply to the user. Merging is the user's call.

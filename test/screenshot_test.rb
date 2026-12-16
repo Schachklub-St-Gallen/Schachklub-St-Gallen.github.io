@@ -16,24 +16,23 @@ class ScreenshotTest < Minitest::Test
     %(<!DOCTYPE html><html><body style="margin:0"><div style="height:#{hoehe}px"></div></body></html>)
   end
 
-  # A Rangliste box 300 px wide around a 600 px table, as the theme lays it out: it scrolls sideways.
-  def breite_rangliste
-    %(<!DOCTYPE html><html><body style="margin:0"><div class="results-table" style="width:300px;overflow-x:auto">) +
-      %(<table style="width:600px"><tr><td>1</td></tr></table></div></body></html>)
+  # A Rangliste box <box> px wide around a 600 px table; versteckt: in a tab not shown.
+  def rangliste(box, versteckt: false)
+    %(<div class="results-table" style="width:#{box}px;overflow-x:auto#{";display:none" if versteckt}">) +
+      %(<table style="width:600px"><tr><td>1</td></tr></table></div>)
   end
 
-  # A hidden one (a tab not shown) and one that fits: neither warns.
-  def ruhige_ranglisten
-    %(<!DOCTYPE html><html><body style="margin:0">) +
-      %(<div class="results-table" style="display:none;width:300px;overflow-x:auto"><table style="width:600px"><tr><td>1</td></tr></table></div>) +
-      %(<div class="results-table" style="width:700px;overflow-x:auto"><table style="width:600px"><tr><td>1</td></tr></table></div></body></html>)
+  def html(inhalt)
+    %(<!DOCTYPE html><html><body style="margin:0">#{inhalt}</body></html>)
   end
 
   def screenshot(*args)
     Dir.mktmpdir do |dir|
       site = File.join(dir, "site")
       { "2026-12-07-probe" => seite(3000), "turniere" => seite(1200),
-        "breit" => breite_rangliste, "ruhig" => ruhige_ranglisten }.each do |pfad, html|
+        "breit" => html(rangliste(300, versteckt: true) + rangliste(700) + rangliste(300)),
+        "ruhig" => html(rangliste(300, versteckt: true) + rangliste(700)),
+        "ueberbreit" => html(%(<div style="width:2000px">x</div>)) }.each do |pfad, html|
         FileUtils.mkdir_p(File.join(site, pfad))
         File.write(File.join(site, pfad, "index.html"), html)
       end
@@ -72,8 +71,15 @@ class ScreenshotTest < Minitest::Test
   def test_warns_about_a_rangliste_that_scrolls_sideways
     status, out, size = screenshot("/breit/")
     assert_equal 0, status, out
-    assert_includes out, "/breit/: .results-table box 1 is 600 px wide but shows 300 px"
+    assert_includes out, "/breit/: .results-table box 2 is 600 px wide but shows 300 px (x 0-300)"
+    assert_equal 1, out.scan("scrolls sideways").size, out
     refute_nil size
+  end
+
+  def test_warns_about_a_page_wider_than_the_window
+    status, out, = screenshot("/ueberbreit/")
+    assert_equal 0, status, out
+    assert_includes out, "/ueberbreit/ is 2000 px wide, wider than the 1280 px window"
   end
 
   def test_stays_quiet_about_hidden_and_fitting_ranglisten

@@ -19,7 +19,7 @@ Terms: `GLOSSARY.md`. Templates for the Rundenbeitrag: `_posts/2025-11-01-sgm-ru
    - **Rundenberichte**: the includes, St. Gallen 1 first; for several Runden under `## <runde>. Runde` each. Link the Zwischentabellen, since an embedded one shows later Runden too; after the last Runde, embed the Schlusstabellen instead.
    - Propose the title, subtitle and text to the user before going on. Done when the user agrees.
 6. **Check the Zwischentabellen**: run `script/tabellen` and review its diff as in step 2 of the `tabellen-aktualisieren` skill. A change goes into this branch. A `HINWEIS` means swisschess does not have the Runde yet: the tables stay behind, and the PR says they must be updated once it does. Either way, go on to step 7.
-7. **Verify**: `script/check` passes, and `script/screenshot` of the Rundenbeitrag and one Mannschaft page prints no warning and shows them as intended.
+7. **Verify**: done when `script/check` passes and `script/screenshot` of each page the change adds or edits prints no warning and shows the page as intended.
 8. **Publish**: on a new branch `bericht/<smm|sgm>-<jahr>-runde-<runde>[-<runde>…]` from `master`, commit, and open a PR with `script/pr`. Done when the PR URL is in your reply to the user. Merging is the user's call.
 
 ## Rundenbericht format
