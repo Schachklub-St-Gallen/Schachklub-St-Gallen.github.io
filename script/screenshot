@@ -86,6 +86,9 @@ MESSEN = b"""<!DOCTYPE html><body><iframe id="f" scrolling="no" style="height:80
 const [breite, ...pfadTeile] = location.search.slice(1).split("&");
 f.style.width = breite + "px";
 f.onload = () => {
+  // The frame also fires a load for its empty start page (about:blank); measure only the page itself,
+  // so a measurement that comes too early fails ("could not measure") instead of finding nothing.
+  if (f.contentWindow.location.href === "about:blank") return;
   const d = f.contentDocument, zeilen = [], seite = d.documentElement.scrollWidth;
   if (seite > +breite) zeilen.push(`SEITE ${seite}`);
   const sichtbare = [...d.querySelectorAll(".results-table")].filter(box => box.offsetParent !== null);

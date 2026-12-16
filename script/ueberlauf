@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Check that no Rangliste or pairing table scrolls sideways: every page of the built site with a
+# .results-table, at 1280 and at 1200 px, through script/screenshot's measurement.
+#   script/ueberlauf                  build the site into _site, then check it
+#   script/ueberlauf --site <dir>     check a site already built in <dir> (CI, after its own build)
+# Prints each overflow warning of script/screenshot (page, box, full and shown width) after the width
+# it was measured at, and a last line "Seiten geprüft: <n>, Warnungen: <m>". Other output of
+# script/screenshot (a page cut off at 16000 px) is no warning here.
+# Exits 1 when there is a warning or script/screenshot fails on a page, 2 on wrong usage.
+# Takes about 3 s a page and width.
+# Writes only _site (when it builds) and a temporary folder it removes again.
+# Needs what script/screenshot needs (Chrome, python3, curl; Ruby from .ruby-version to build).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+usage() { echo "usage: script/ueberlauf [--site <dir>]" >&2; exit 2; }
+
+site=
+case $# in
+  0) ;;
+  2) [[ "$1" == --site ]] || usage; site=$2 ;;
+  *) usage ;;
+esac
+
+if [[ -z "$site" ]]; then
+  site=_site
+  # In a subshell: jekyll.sh may set an EXIT trap of its own.
+  ( source script/lib/jekyll.sh && APPRAISAL=jekyll-4 jekyll_run build --future ) >&2 \
+    || { echo "script/ueberlauf: the build failed" >&2; exit 1; }
+fi
+[[ -d "$site" ]] || { echo "script/ueberlauf: $site: no such directory" >&2; exit 1; }
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/ueberlauf.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+# Each page as the URL path it is served at: _site/turniere/x/index.html -> /turniere/x/
+find "$site" -name index.html -exec grep -l 'results-table' {} + | sort > "$tmp/seiten" || true
+
+seiten=0
+warnungen=0
+fehler=0
+while read -r datei; do
+  pfad=${datei#"$site"}
+  pfad=${pfad%index.html}
+  seiten=$((seiten + 1))
+  for breite in 1280 1200; do
+    if ! script/screenshot --site "$site" --breite "$breite" "$pfad" "$tmp/bild.png" \
+         >/dev/null 2>"$tmp/err"; then
+      fehler=$((fehler + 1))
+      cat "$tmp/err" >&2
+      continue
+    fi
+    while read -r zeile; do
+      warnungen=$((warnungen + 1))
+      echo "$breite px: $zeile"
+    done < <(grep -e 'scrolls sideways' -e 'px window' "$tmp/err" || true)
+  done
+done < "$tmp/seiten"
+
+echo "Seiten geprüft: $seiten, Warnungen: $warnungen"
+(( warnungen == 0 && fehler == 0 ))
