@@ -38,6 +38,8 @@ Read it as in **Read an issue** above.
 
 ## When a skill looks for a branch's spec
 
+A change decided in conversation (a grilling, a retro, a review's findings) gets an issue listing the user's decisions before it is built, and its commit names it (`Closes #<n>`), so the spec outlives the session.
+
 If the commits reference no issue, the spec is the branch's PR description: `gh pr view <branch> --json number,body,baseRefName`. If `baseRefName` isn't `master`, the PR is stacked: read the base branch's PR description too.
 
 ## Wayfinding operations
