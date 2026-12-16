@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Check that no Rangliste or pairing table scrolls sideways: every page of the built site with a
+# .results-table, at 1280 and at 1200 px, through script/screenshot's measurement.
+#   script/ueberlauf                  build the site into _site, then check it
+#   script/ueberlauf --site <dir>     check a site already built in <dir> (CI, after its own build);
+#                                     <dir> is taken from the repo root
+# Prints each warning of script/screenshot (its lines starting "script/screenshot: WARNUNG ": a box
+# that scrolls sideways, a page wider than the window) after the width it was measured at, then
+# "checked <n> pages: <m> warnings, <k> errors", an error being a page script/screenshot could not
+# measure (its message is passed on).
+# Exits 1 on a warning, an error, or a site with no page that has a .results-table (a wrong <dir>);
+# 2 on wrong usage. Takes about 3 s a page and width.
+# Writes only _site (when it builds) and a temporary folder it removes again.
+# Runs on Linux and macOS (bash 3.2). Needs what script/screenshot needs (Chrome, python3, curl;
+# Ruby from .ruby-version to build).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+usage() { echo "usage: script/ueberlauf [--site <dir>]" >&2; exit 2; }
+fail() { echo "script/ueberlauf: $*" >&2; exit 1; }
+
+site=
+case $# in
+  0) ;;
+  2) [[ "$1" == --site ]] || usage; site=${2%/} ;;
+  *) usage ;;
+esac
+
+if [[ -z "$site" ]]; then
+  site=_site
+  source script/lib/site.sh
+  site_bauen || fail "the build failed"
+fi
+[[ -d "$site" ]] || fail "$site: no such directory"
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/ueberlauf.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+# Each page as the URL path it is served at: _site/turniere/x/index.html -> /turniere/x/
+find "$site" -name index.html -exec grep -l 'results-table' {} + | sort > "$tmp/seiten" || true
+[[ -s "$tmp/seiten" ]] || fail "$site: no page with a .results-table"
+
+seiten=0
+warnungen=0
+fehler=0
+while read -r datei; do
+  pfad=${datei#"$site"}
+  pfad=${pfad%index.html}
+  seiten=$((seiten + 1))
+  for breite in 1280 1200; do
+    if ! script/screenshot --site "$site" --breite "$breite" "$pfad" "$tmp/bild.png" \
+         >/dev/null 2>"$tmp/err"; then
+      fehler=$((fehler + 1))
+      cat "$tmp/err" >&2
+      continue
+    fi
+    while read -r zeile; do
+      warnungen=$((warnungen + 1))
+      echo "$breite px: $zeile"
+    done < <(grep '^script/screenshot: WARNUNG ' "$tmp/err" || true)
+  done
+done < "$tmp/seiten"
+
+echo "checked $seiten pages: $warnungen warnings, $fehler errors"
+(( warnungen == 0 && fehler == 0 ))

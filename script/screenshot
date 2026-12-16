@@ -14,7 +14,8 @@
 # Warns, one line each, when the page is wider than the window or a visible .results-table box
 # (a Rangliste or pairing table) is wider than it shows, so it scrolls sideways: with the box's
 # number among the visible ones, its full and shown width, and its left and right edge. Boxes in a
-# tab not shown are not checked. The image is still written; the exit status stays 0.
+# tab not shown are not checked. Each such line starts "script/screenshot: WARNUNG " (script/ueberlauf
+# reads them by that prefix); the note on a page cut off at 16000 px does not. The image is still written; the exit status stays 0.
 # Builds like script/serve (Jekyll 4, future posts included) and writes only _site and <ziel.png>.
 # Runs on Linux and macOS (bash 3.2). Needs Google Chrome or Chromium (CHROME names another
 # binary), python3 and curl, and to build, Ruby from .ruby-version. Exits 1 if one is missing, the
@@ -61,9 +62,8 @@ command -v python3 >/dev/null || fail "python3 missing"
 
 if [[ -z "$site" ]]; then
   site=_site
-  # In a subshell: jekyll.sh may set an EXIT trap of its own.
-  ( source script/lib/jekyll.sh && APPRAISAL=jekyll-4 jekyll_run build --future ) >&2 \
-    || fail "the build failed"
+  source script/lib/site.sh
+  site_bauen || fail "the build failed"
 fi
 [[ -d "$site" ]] || fail "$site: no such directory"
 
@@ -86,6 +86,9 @@ MESSEN = b"""<!DOCTYPE html><body><iframe id="f" scrolling="no" style="height:80
 const [breite, ...pfadTeile] = location.search.slice(1).split("&");
 f.style.width = breite + "px";
 f.onload = () => {
+  // The frame also fires a load for its empty start page (about:blank); measure only the page itself,
+  // so a measurement that comes too early fails ("could not measure") instead of finding nothing.
+  if (f.contentWindow.location.href === "about:blank") return;
   const d = f.contentDocument, zeilen = [], seite = d.documentElement.scrollWidth;
   if (seite > +breite) zeilen.push(`SEITE ${seite}`);
   const sichtbare = [...d.querySelectorAll(".results-table")].filter(box => box.offsetParent !== null);
@@ -134,11 +137,11 @@ shoot --window-size="$breite,800" --dump-dom "$basis/__hoehe?$breite&$pfad" > "$
 hoehe=$(sed -n 's/.*data-hoehe="\([0-9]*\)".*/\1/p' "$tmp/mass.html" | head -1)
 [[ -n "$hoehe" ]] || fail "$pfad: could not measure the page"
 { grep -o 'SEITE [0-9][0-9]*' "$tmp/mass.html" || true; } | while read -r _ voll; do
-  echo "script/screenshot: $pfad is $voll px wide, wider than the $breite px window" >&2
+  echo "script/screenshot: WARNUNG $pfad is $voll px wide, wider than the $breite px window" >&2
 done
 { grep -o 'BOX [0-9][0-9]* [0-9][0-9]* [0-9][0-9]* -\{0,1\}[0-9]* -\{0,1\}[0-9]*' "$tmp/mass.html" || true; } \
   | while read -r _ nr voll sichtbar links rechts; do
-      echo "script/screenshot: $pfad: .results-table box $nr is $voll px wide but shows $sichtbar px (x $links-$rechts); it scrolls sideways" >&2
+      echo "script/screenshot: WARNUNG $pfad: .results-table box $nr is $voll px wide but shows $sichtbar px (x $links-$rechts); it scrolls sideways" >&2
     done
 if (( hoehe > 16000 )); then
   echo "script/screenshot: $pfad is $hoehe px tall; the screenshot ends at 16000 px" >&2

@@ -22,6 +22,9 @@ jobs:
         run: bundle exec appraisal jekyll build --future --config _config_ci.yml,_config.yml
       - name: Check internal links
         run: script/check --skip-build
+      - name: Check that no Rangliste scrolls sideways
+        # Measures every page with a .results-table in Chrome at 1280 and 1200 px (script/ueberlauf).
+        run: script/ueberlauf --site _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
   check-ruby4:
