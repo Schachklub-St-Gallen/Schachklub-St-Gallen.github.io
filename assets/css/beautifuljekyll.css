@@ -2,6 +2,9 @@
 layout: null
 ---
 
+/* The beautiful-jekyll theme's own styles. The club's styles go in custom-styles.css
+   (CODING_STANDARDS.md rule 7), so a theme update leaves them alone. */
+
 @import url("pygment_highlights.css");
 
 :root {
