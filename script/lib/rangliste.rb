@@ -4,6 +4,7 @@
 # club's table include, the markup of _includes/turniere/rapidturnier/2026/03/schlussrangliste.html:
 # a results-table div, class s1, header row g1b, then rows g1/g2 in turn. The FED column and the
 # export's widths and styles are dropped; every other cell keeps its text, entities included.
+# From 9 rounds up the div also gets class compact (narrower cells), so the table fits a 1280 px window.
 #
 # With round columns (a header cell with colspan="3": opponent, colour, result), it also checks
 #   - each row's round results add up to its points (the Pkte or Pkt. column);
@@ -18,6 +19,9 @@ module Rangliste
   module_function
 
   Zelle = Struct.new(:text, :align, :colspan)
+
+  # A Rangliste with this many rounds or more gets class compact (custom-styles.css).
+  KOMPAKT_AB_RUNDEN = 9
 
   def zellen(tr)
     tr.scan(%r{<td([^>]*)>(.*?)</td>}mi).map do |attrs, inhalt|
@@ -67,7 +71,8 @@ module Rangliste
 
     behalten = ->(zeile) { zeile.each_with_index.reject { |_, i| i == fed }.map(&:first) }
     aus = []
-    aus << '<div class="results-table centered-table-large">'
+    compact = kopf.count { |z| z.colspan == 3 } >= KOMPAKT_AB_RUNDEN ? " compact" : ""
+    aus << %(<div class="results-table centered-table-large#{compact}">)
     aus << '    <TABLE class="s1" BORDER="0" CELLPADDING="1" CELLSPACING="1">'
     aus << "        <TR class=g1b>"
     aus.concat(kopf.reject { |z| z.text == "FED" }.map { |z| td(z, kopf: true) })

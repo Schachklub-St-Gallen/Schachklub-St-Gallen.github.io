@@ -18,7 +18,7 @@ class RanglisteTest < Minitest::Test
 
   def export(spieler = SPIELER, runden: true)
     kopf = %w[Rg. SNr Name Elo FED].map { |h| %(<td width="4%" align="right"><b>#{h}</b></td>) }
-    kopf += (1..2).map { |r| %(<td colspan="3" width="3%" align="center"><b>#{r}.Rd.</b></td>) } if runden
+    kopf += (1..spieler.first[3].size).map { |r| %(<td colspan="3" width="3%" align="center"><b>#{r}.Rd.</b></td>) } if runden
     kopf << %(<td width="5%" align="center"><b>Pkte</b></td>)
     zeilen = spieler.map do |rg, snr, name, partien, punkte|
       zellen = [rg, snr, name, "1500", "SUI"]
@@ -39,6 +39,19 @@ class RanglisteTest < Minitest::Test
     assert_equal %w[g1b g1 g2 g1], aus.scan(/class=(g\w+)/).flatten
     assert_includes aus, %(<td colspan="3" align="center"><b>1.Rd.</b></td>)
     assert_includes aus, %(<td align="center">1&frac12;</td>)
+  end
+
+  # Two players, spielfrei in each of <n> rounds.
+  def spielfrei(n)
+    [["1", "1", "Muster Anna", [%w[- - 1]] * n, n.to_s], ["2", "2", "Beispiel Bruno", [%w[- - 1]] * n, n.to_s]]
+  end
+
+  def test_nine_rounds_get_the_compact_class_eight_do_not
+    aus9, probleme = Rangliste.umwandeln(export(spielfrei(9)))
+    assert_empty probleme
+    assert aus9.start_with?(%(<div class="results-table centered-table-large compact">\n))
+    aus8, = Rangliste.umwandeln(export(spielfrei(8)))
+    assert aus8.start_with?(%(<div class="results-table centered-table-large">\n))
   end
 
   def test_a_plain_rangliste_without_rounds_is_converted_unchecked

@@ -27,6 +27,9 @@
 .results-table tr.g2       { border-color: black; color: black; background:#f8f8f8;}
 /* 6px a side, not the theme's 13px (table tr td, !important): a Rangliste has some 25 columns. */
 .results-table td          { font-family: "Verdana", "Arial", monospace; margin-left:1px; padding-left: 6px !important; padding-right: 6px !important}
+/* A Rangliste with 9 or more rounds (some 37 cells a row) needs 4px a side to fit a 1280 px window;
+   script/rangliste adds the class. */
+.results-table.compact td   { padding-left: 4px !important; padding-right: 4px !important}
 .results-table td.l        { text-align: left}
 .results-table td.c        { text-align: center}
 .results-table td.r        { text-align: right}
