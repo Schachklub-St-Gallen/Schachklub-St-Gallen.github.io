@@ -35,7 +35,7 @@ A division level within the **SMM** or **SGM**. SMM levels: NLA, NLB, 1. Liga to
 A single round-robin group within a **Liga**. The **SGM** calls it a "Zone" in page text, for example "2. Bundesliga, Zone B".
 
 **Runde**:
-One match day of a **Gruppe**. Every **Mannschaft** in the group plays one match against another.
+One match day of a **Gruppe**. Every **Mannschaft** in the group plays one match against another. SGM plays on Saturday. SMM: the upper leagues have a fixed day (St. Gallen 1: Sunday); the lower ones get a week and play on its Saturday (St. Gallen 2–4).
 
 **Rundenbericht**:
 The result of one **Mannschaft** in one **Runde**: its match with every board's result, sometimes followed by a text from the **Teamcaptain**, or a note that the Mannschaft was spielfrei. Shown on the Mannschaft's page under that Runde.
