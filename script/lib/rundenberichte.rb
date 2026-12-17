@@ -11,7 +11,8 @@
 #   - the date of each Runde on the Mannschaft pages ("## <runde>. Runde - <TT. Monat JJJJ>") against
 #     the Spielplan in _data/tabellen/<smm|sgm>/<jahr>/sgN.yml (runden, written by script/tabellen): a Runde on one
 #     day (von = bis) is played that day; a Runde in a week (the lower SMM leagues) on its Saturday.
-#     A match played on another day is listed in AUSNAHMEN with its date. A Runde without data there is skipped.
+#     A match played on another day than swisschess shows is listed in AUSNAHMEN with its date.
+#     A Runde without data there is skipped.
 #   ruby script/lib/rundenberichte.rb   prints each problem and exits 1, or exits 0 (script/check runs it)
 # test/rundenberichte_test.rb tests it.
 require "date"
@@ -23,9 +24,8 @@ module Rundenberichte
   MONATE = %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember].freeze
   RUNDE_DATUM = /^## (\d+)\. Runde - (.+?)\s*$/
 
-  # Matches played on another day than the Spielplan's, [Mannschaft page, Runde] => date, each with its reason.
+  # Matches played on another day than swisschess shows, [Mannschaft page, Runde] => date, each with its reason.
   AUSNAHMEN = {
-    ["sgm/2024/sg1/index.md", 1] => Date.new(2023, 11, 18), # Nachholspiel gegen Triesen 1
     ["smm/2024/sg2/index.md", 7] => Date.new(2024, 8, 31) # vorgezogen, Spielplan: Woche vom 9. September
   }.freeze
 
