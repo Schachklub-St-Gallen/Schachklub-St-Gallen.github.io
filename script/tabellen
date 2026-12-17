@@ -3,6 +3,10 @@
 
 # Fetch the Zwischentabellen of the club's SMM and SGM teams from swisschess.ch into
 # _data/tabellen/<wettbewerb>/<jahr>/sg<N>.yml, which _includes/tabelle.html renders.
+# Each file holds quelle (the group URL), schluss, teams (rang, club, mp, ep) and runden: the group's
+# Spielplan dates, one entry per Runde in order, as {runde, von, bis}. A Runde with a fixed day has
+# von == bis (SGM, the upper SMM leagues); otherwise it is the week the teams pick their day in.
+# If the pairings of a Runde have different dates (a postponed match), von and bis span them all.
 #   script/tabellen          update every table that is not yet a Schlusstabelle (schluss: true)
 #   script/tabellen --alle   update every table, Schlusstabellen included
 #
@@ -20,8 +24,10 @@
 #   ssb_group-<id>-detail          [{ranking_json: [{rank, name, rounds, team_points, player_points}]}]
 #                                  (team_points = MP, player_points = EP; a bye is a team "spielfrei")
 #   ssb_group-<id>                 the season's pairings, published in advance:
-#                                  [{round: {title}, team_home, team_guest, game_results}]
-#                                  (a bye has one team; game_results stays [] until played)
+#                                  [{round: {sort, title}, play_date: {start, end}, team_home,
+#                                    team_guest, game_results}]
+#                                  (a bye has one team; game_results stays [] until played;
+#                                  round.sort is the Runde's number, play_date its dates)
 #   ssb_tournament-seasons-<w>     [{season, leagues: [{short, title, groups: [{short, title}]}]}]
 #                                  (a new season can be listed before its leagues exist)
 # The liga/gruppe codes of the group URLs (and of swisschess-resultate.html) are the leagues' and
@@ -148,32 +154,49 @@ def zahl(wert)
   wert.to_f == wert.to_i ? wert.to_i.to_s : wert.to_f.to_s
 end
 
-def yaml(team, ranking, schluss)
+# The dates of each Runde, from its pairings: [{runde:, von:, bis:}], ordered by Runde.
+def termine(paarungen, url)
+  paarungen.group_by { |m| m["round"]["sort"] }.map do |runde, ms|
+    titel = ms.first["round"]["title"]
+    daten = ms.map { |m| m["play_date"] }
+    unless runde.is_a?(Integer) &&
+           daten.all? { |d| d.is_a?(Hash) && [d["start"], d["end"]].all? { |t| t.to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) } }
+      raise Fehler, "#{url}: #{titel}: keine Rundennummer (round.sort) oder kein Datum (play_date) im erwarteten Format"
+    end
+    { runde: runde, von: daten.map { |d| d["start"] }.min, bis: daten.map { |d| d["end"] }.max }
+  end.sort_by { |r| r[:runde] }
+end
+
+def yaml(team, ranking, schluss, termine)
   zeilen = ranking.map do |t|
     "  - rang: #{t["rank"]}\n    club: #{t["name"].to_json}\n    mp: #{zahl(t["team_points"])}\n    ep: #{zahl(t["player_points"])}\n"
   end
+  zeilen_termine = termine.map { |r| "  - runde: #{r[:runde]}\n    von: #{r[:von]}\n    bis: #{r[:bis]}\n" }
   "# Generiert von script/tabellen. Nicht von Hand bearbeiten.\n" \
     "quelle: #{team.url}\n" \
     "schluss: #{schluss}\n" \
-    "teams:\n#{zeilen.join}"
+    "teams:\n#{zeilen.join}" \
+    "runden:\n#{zeilen_termine.join}"
 end
 
 def schluss?(datei)
   File.exist?(datei) && File.read(datei).match?(/^schluss: true$/)
 end
 
-# The table of one team's group, from the group page's state: the standings and whether
-# the group is complete.
+# The table of one team's group, from the group page's state: the standings, the dates of
+# its Runden and whether the group is complete.
 def auswerten(state, team)
   ranking = rangliste(state, team.url)
   unless ranking.any? { |t| t["name"] == team.name }
     raise Fehler, "#{team.url}: #{team.name} fehlt in der Rangliste (#{ranking.map { |t| t["name"] }.join(", ")}): " \
                   "falscher liga- oder gruppe-Code?"
   end
-  runden = paarungen(state, team.url).group_by { |m| m["round"]["title"] }
+  alle = paarungen(state, team.url)
+  runden = alle.group_by { |m| m["round"]["title"] }
   gespielt = ->(m) { !m["game_results"].to_a.empty? }
   {
     ranking: ranking,
+    termine: termine(alle, team.url),
     runden: runden.size,
     gespielt: runden.count { |_, ms| ms.any?(&gespielt) },
     schluss: runden.values.flatten.all?(&gespielt)
@@ -191,7 +214,7 @@ end
 def aktualisieren(team)
   state = nuxt_state(holen(team.url), team.url)
   tabelle = auswerten(state, team)
-  inhalt = yaml(team, tabelle[:ranking], tabelle[:schluss])
+  inhalt = yaml(team, tabelle[:ranking], tabelle[:schluss], tabelle[:termine])
   alt = File.exist?(team.datei) ? File.read(team.datei) : nil
   status = if alt == inhalt then "unverändert"
            else

@@ -30,3 +30,25 @@ teams:
     club: "Triesen 2"
     mp: 0
     ep: 5
+runden:
+  - runde: 1
+    von: 2023-11-04
+    bis: 2023-11-04
+  - runde: 2
+    von: 2023-11-25
+    bis: 2023-11-25
+  - runde: 3
+    von: 2023-12-09
+    bis: 2023-12-09
+  - runde: 4
+    von: 2024-01-13
+    bis: 2024-01-13
+  - runde: 5
+    von: 2024-01-27
+    bis: 2024-01-27
+  - runde: 6
+    von: 2024-02-10
+    bis: 2024-02-10
+  - runde: 7
+    von: 2024-02-24
+    bis: 2024-02-24

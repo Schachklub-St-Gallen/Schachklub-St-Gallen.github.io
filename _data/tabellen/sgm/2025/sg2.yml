@@ -34,3 +34,25 @@ teams:
     club: "SG Winterthur 6"
     mp: 0
     ep: 8
+runden:
+  - runde: 1
+    von: 2024-10-26
+    bis: 2024-10-26
+  - runde: 2
+    von: 2024-11-02
+    bis: 2024-11-02
+  - runde: 3
+    von: 2024-12-07
+    bis: 2024-12-07
+  - runde: 4
+    von: 2025-01-11
+    bis: 2025-01-11
+  - runde: 5
+    von: 2025-01-25
+    bis: 2025-01-25
+  - runde: 6
+    von: 2025-02-08
+    bis: 2025-02-08
+  - runde: 7
+    von: 2025-02-22
+    bis: 2025-02-22

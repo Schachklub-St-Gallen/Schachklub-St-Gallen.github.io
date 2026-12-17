@@ -3,34 +3,56 @@ quelle: https://swisschess.ch/de/t/sgm/2027/1RL/D
 schluss: false
 teams:
   - rang: 1
-    club: "Chur 1"
-    mp: 4
-    ep: 9.5
-  - rang: 2
-    club: "Gonzen 1"
-    mp: 4
-    ep: 8.5
-  - rang: 3
     club: "Réti 2"
-    mp: 4
-    ep: 7.5
+    mp: 6
+    ep: 13.5
+  - rang: 2
+    club: "Chur 1"
+    mp: 5
+    ep: 12.5
+  - rang: 3
+    club: "Gonzen 1"
+    mp: 5
+    ep: 11.5
   - rang: 4
     club: "Triesen 1"
-    mp: 2
-    ep: 6.5
+    mp: 4
+    ep: 12.5
   - rang: 5
+    club: "Rapperswil-Jona 1"
+    mp: 2
+    ep: 7.5
+  - rang: 6
     club: "St. Gallen 2"
     mp: 2
     ep: 6
-  - rang: 6
+  - rang: 7
     club: "Stäfa 1"
     mp: 0
-    ep: 4.5
-  - rang: 7
-    club: "Rapperswil-Jona 1"
-    mp: 0
-    ep: 3.5
+    ep: 6.5
   - rang: 8
     club: "Frauenfeld 1"
     mp: 0
     ep: 2
+runden:
+  - runde: 1
+    von: 2026-11-14
+    bis: 2026-11-14
+  - runde: 2
+    von: 2026-11-21
+    bis: 2026-11-21
+  - runde: 3
+    von: 2026-12-12
+    bis: 2026-12-12
+  - runde: 4
+    von: 2027-01-23
+    bis: 2027-01-23
+  - runde: 5
+    von: 2027-02-06
+    bis: 2027-02-06
+  - runde: 6
+    von: 2027-02-20
+    bis: 2027-02-20
+  - runde: 7
+    von: 2027-03-06
+    bis: 2027-03-06

@@ -34,3 +34,25 @@ teams:
     club: "Winterthur 6"
     mp: 2
     ep: 15
+runden:
+  - runde: 1
+    von: 2024-03-04
+    bis: 2024-03-09
+  - runde: 2
+    von: 2024-04-08
+    bis: 2024-04-13
+  - runde: 3
+    von: 2024-04-22
+    bis: 2024-04-27
+  - runde: 4
+    von: 2024-05-20
+    bis: 2024-05-25
+  - runde: 5
+    von: 2024-06-17
+    bis: 2024-06-22
+  - runde: 6
+    von: 2024-08-19
+    bis: 2024-08-24
+  - runde: 7
+    von: 2024-09-09
+    bis: 2024-09-14

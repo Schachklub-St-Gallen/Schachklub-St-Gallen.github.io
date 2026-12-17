@@ -34,3 +34,25 @@ teams:
     club: "Herrliberg 1"
     mp: 3
     ep: 16
+runden:
+  - runde: 1
+    von: 2023-04-10
+    bis: 2023-04-16
+  - runde: 2
+    von: 2023-04-24
+    bis: 2023-04-30
+  - runde: 3
+    von: 2023-05-08
+    bis: 2023-05-14
+  - runde: 4
+    von: 2023-06-05
+    bis: 2023-06-11
+  - runde: 5
+    von: 2023-06-19
+    bis: 2023-06-25
+  - runde: 6
+    von: 2023-08-21
+    bis: 2023-08-27
+  - runde: 7
+    von: 2023-09-11
+    bis: 2023-09-17

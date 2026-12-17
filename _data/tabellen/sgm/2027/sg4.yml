@@ -4,29 +4,51 @@ schluss: false
 teams:
   - rang: 1
     club: "Toggenburg 1"
+    mp: 6
+    ep: 10.5
+  - rang: 2
+    club: "Wädenswil 2"
     mp: 4
     ep: 8
-  - rang: 2
+  - rang: 3
     club: "Chur 2"
     mp: 4
     ep: 6.5
-  - rang: 3
+  - rang: 4
     club: "Rapperswil-Jona 3"
     mp: 2
-    ep: 5
-  - rang: 4
-    club: "Wädenswil 2"
-    mp: 2
-    ep: 4
+    ep: 6.5
   - rang: 5
     club: "St. Gallen 4"
-    mp: 0
-    ep: 0.5
+    mp: 2
+    ep: 3
   - rang: 6
     club: "Stäfa 2"
     mp: 0
-    ep: 0
-  - rang: 6
+    ep: 1.5
+  - rang: 7
     club: "Triesen 3"
     mp: 0
     ep: 0
+runden:
+  - runde: 1
+    von: 2026-11-14
+    bis: 2026-11-14
+  - runde: 2
+    von: 2026-11-21
+    bis: 2026-11-21
+  - runde: 3
+    von: 2026-12-12
+    bis: 2026-12-12
+  - runde: 4
+    von: 2027-01-23
+    bis: 2027-01-23
+  - runde: 5
+    von: 2027-02-06
+    bis: 2027-02-06
+  - runde: 6
+    von: 2027-02-20
+    bis: 2027-02-20
+  - runde: 7
+    von: 2027-03-06
+    bis: 2027-03-06

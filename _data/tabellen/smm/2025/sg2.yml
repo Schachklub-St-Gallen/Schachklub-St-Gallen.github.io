@@ -34,3 +34,25 @@ teams:
     club: "Gonzen 2"
     mp: -1
     ep: 6.5
+runden:
+  - runde: 1
+    von: 2025-03-17
+    bis: 2025-03-22
+  - runde: 2
+    von: 2025-03-31
+    bis: 2025-04-05
+  - runde: 3
+    von: 2025-04-21
+    bis: 2025-04-26
+  - runde: 4
+    von: 2025-05-12
+    bis: 2025-05-17
+  - runde: 5
+    von: 2025-06-16
+    bis: 2025-06-21
+  - runde: 6
+    von: 2025-08-18
+    bis: 2025-08-23
+  - runde: 7
+    von: 2025-09-08
+    bis: 2025-09-13

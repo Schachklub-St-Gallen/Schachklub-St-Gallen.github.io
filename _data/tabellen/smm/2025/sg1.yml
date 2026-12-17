@@ -42,3 +42,31 @@ teams:
     club: "Zürich 2"
     mp: -1
     ep: 22.5
+runden:
+  - runde: 1
+    von: 2025-03-23
+    bis: 2025-03-23
+  - runde: 2
+    von: 2025-04-06
+    bis: 2025-04-06
+  - runde: 3
+    von: 2025-04-27
+    bis: 2025-04-27
+  - runde: 4
+    von: 2025-05-18
+    bis: 2025-05-18
+  - runde: 5
+    von: 2025-06-22
+    bis: 2025-06-22
+  - runde: 6
+    von: 2025-08-24
+    bis: 2025-08-24
+  - runde: 7
+    von: 2025-09-14
+    bis: 2025-09-14
+  - runde: 8
+    von: 2025-10-11
+    bis: 2025-10-11
+  - runde: 9
+    von: 2025-10-12
+    bis: 2025-10-12
