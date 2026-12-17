@@ -47,7 +47,7 @@ class TabellenTest < Minitest::Test
     assert_equal({ runde: 7, von: "2027-03-06", bis: "2027-03-06" }, runden[6])
   end
 
-  def test_smm_runden_haben_eine_spielwoche_auch_mit_spielfrei
+  def test_smm_runden_haben_eine_spielwoche
     runden = auswerten(seite("smm-spielfrei"), team("smm", 2026, 3))[:termine]
     assert_equal 7, runden.size
     assert_equal({ runde: 1, von: "2026-03-09", bis: "2026-03-14" }, runden[0])

@@ -141,23 +141,20 @@ def rangliste(state, url)
   ranking.reject { |t| t["name"].casecmp?("spielfrei") }.sort_by { |t| [t["rank"], ranking.index(t)] }
 end
 
-def bye?(paarung) = !(paarung["team_home"] && paarung["team_guest"])
-
-# The group's pairings for the whole season, published in advance, without byes unless byes: true.
-# A bye has only one team.
-def paarungen(state, url, byes: false)
+# The group's pairings for the whole season, published in advance. Byes have only one team.
+def paarungen(state, url)
   liste = state.select { |k, v| k.match?(/\Assb_group-\d+\z/) && v.is_a?(Array) }.values.first
   unless liste.is_a?(Array) && !liste.empty? && liste.all? { |m| m.is_a?(Hash) && m.key?("game_results") && m["round"].is_a?(Hash) }
     raise Fehler, "#{url}: keine Paarungen (ssb_group) im erwarteten Format gefunden"
   end
-  byes ? liste : liste.reject { |m| bye?(m) }
+  liste.select { |m| m["team_home"] && m["team_guest"] }
 end
 
 def zahl(wert)
   wert.to_f == wert.to_i ? wert.to_i.to_s : wert.to_f.to_s
 end
 
-# The dates of each Runde, from its pairings (byes included): [{runde:, von:, bis:}], ordered by Runde.
+# The dates of each Runde, from its pairings: [{runde:, von:, bis:}], ordered by Runde.
 def termine(paarungen, url)
   paarungen.group_by { |m| m["round"]["sort"] }.map do |runde, ms|
     titel = ms.first["round"]["title"]
@@ -170,16 +167,16 @@ def termine(paarungen, url)
   end.sort_by { |r| r[:runde] }
 end
 
-def yaml(team, ranking, schluss, runden)
+def yaml(team, ranking, schluss, termine)
   zeilen = ranking.map do |t|
     "  - rang: #{t["rank"]}\n    club: #{t["name"].to_json}\n    mp: #{zahl(t["team_points"])}\n    ep: #{zahl(t["player_points"])}\n"
   end
-  termine = runden.map { |r| "  - runde: #{r[:runde]}\n    von: #{r[:von]}\n    bis: #{r[:bis]}\n" }
+  zeilen_termine = termine.map { |r| "  - runde: #{r[:runde]}\n    von: #{r[:von]}\n    bis: #{r[:bis]}\n" }
   "# Generiert von script/tabellen. Nicht von Hand bearbeiten.\n" \
     "quelle: #{team.url}\n" \
     "schluss: #{schluss}\n" \
     "teams:\n#{zeilen.join}" \
-    "runden:\n#{termine.join}"
+    "runden:\n#{zeilen_termine.join}"
 end
 
 def schluss?(datei)
@@ -194,8 +191,8 @@ def auswerten(state, team)
     raise Fehler, "#{team.url}: #{team.name} fehlt in der Rangliste (#{ranking.map { |t| t["name"] }.join(", ")}): " \
                   "falscher liga- oder gruppe-Code?"
   end
-  alle = paarungen(state, team.url, byes: true)
-  runden = alle.reject { |m| bye?(m) }.group_by { |m| m["round"]["title"] }
+  alle = paarungen(state, team.url)
+  runden = alle.group_by { |m| m["round"]["title"] }
   gespielt = ->(m) { !m["game_results"].to_a.empty? }
   {
     ranking: ranking,
