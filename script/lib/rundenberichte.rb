@@ -8,10 +8,61 @@
 #     first table below a heading holds the Bretter; a later one (in the Teamcaptain's text) is skipped.
 #     Every Brett names both players; an absent one is written FF (a Forfait), never left empty.
 #     Headings without a table (a spielfrei Runde) are skipped; Bretter above the first heading are a problem.
+#   - the date of each Runde on the Mannschaft pages ("## <runde>. Runde - <TT. Monat JJJJ>") against
+#     the Spielplan in _data/tabellen/<smm|sgm>/<jahr>/sgN.yml (runden, written by script/tabellen): a Runde on one
+#     day (von = bis) is played that day; a Runde in a week (the lower SMM leagues) on its Saturday.
+#     A match played on another day is listed in AUSNAHMEN with its date. A Runde without data there is skipped.
 #   ruby script/lib/rundenberichte.rb   prints each problem and exits 1, or exits 0 (script/check runs it)
 # test/rundenberichte_test.rb tests it.
+require "date"
+require "yaml"
+
 module Rundenberichte
   module_function
+
+  MONATE = %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember].freeze
+  RUNDE_DATUM = /^## (\d+)\. Runde - (.+?)\s*$/
+
+  # Matches played on another day than the Spielplan's, [Mannschaft page, Runde] => date, each with its reason.
+  AUSNAHMEN = {
+    ["sgm/2024/sg1/index.md", 1] => Date.new(2023, 11, 18), # Nachholspiel gegen Triesen 1
+    ["smm/2024/sg2/index.md", 7] => Date.new(2024, 8, 31) # vorgezogen, Spielplan: Woche vom 9. September
+  }.freeze
+
+  def datum_zeigen(datum) = "#{datum.day}. #{MONATE[datum.month - 1]} #{datum.year}"
+
+  # "06. Juni 2026" or "6. Juni 2026" as a Date; nil if unreadable.
+  def datum_lesen(text)
+    m = text.match(/\A(\d{1,2})\. (\S+) (\d{4})\z/) or return nil
+    monat = MONATE.index(m[2]) or return nil
+    Date.new(m[3].to_i, monat + 1, m[1].to_i)
+  rescue Date::Error
+    nil
+  end
+
+  # The day a Runde is played on: von if it is one day, otherwise the Saturday of its week.
+  def spieltag(von, bis)
+    von == bis ? von : (von..bis).find(&:saturday?)
+  end
+
+  # Problems of the Runde dates on the Mannschaft pages, one line each, paths relative to root.
+  def datum_probleme(root = ".", ausnahmen = AUSNAHMEN)
+    Dir.chdir(root) do
+      Dir["{smm,sgm}/*/sg*/index.md"].sort.flat_map do |seite|
+        tabelle = "_data/tabellen/#{seite.delete_suffix('/index.md')}.yml"
+        next [] unless File.exist?(tabelle)
+
+        runden = (YAML.safe_load(File.read(tabelle), permitted_classes: [Date])["runden"] || [])
+                 .to_h { |r| [r["runde"], spieltag(r["von"], r["bis"])] }
+        File.read(seite).scan(RUNDE_DATUM).filter_map do |nummer, text|
+          ueberschrift = "«## #{nummer}. Runde - #{text}»"
+          datum = datum_lesen(text) or next "#{seite}: #{ueberschrift}: Datum unlesbar (TT. Monat JJJJ)"
+          soll = ausnahmen.fetch([seite, nummer.to_i]) { runden[nummer.to_i] } or next
+          "#{seite}: #{ueberschrift}: laut swisschess der #{datum_zeigen(soll)} (#{tabelle})" unless datum == soll
+        end
+      end
+    end
+  end
 
   # "1½", "½", "2.5", "4" as a number; nil if it is none of these.
   def zahl(text)
@@ -106,6 +157,6 @@ module Rundenberichte
 end
 
 if $PROGRAM_NAME == __FILE__
-  bad = Rundenberichte.problems
+  bad = Rundenberichte.problems + Rundenberichte.datum_probleme
   abort "#{bad.join("\n")}\nscript/check: correct these Rundenberichte (see the header of script/lib/rundenberichte.rb)" if bad.any?
 end
