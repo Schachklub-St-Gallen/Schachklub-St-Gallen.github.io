@@ -3,34 +3,56 @@ quelle: https://swisschess.ch/de/t/sgm/2027/2BL/B
 schluss: false
 teams:
   - rang: 1
-    club: "Nimzowitsch 1"
-    mp: 4
-    ep: 13
+    club: "Tribschen 1"
+    mp: 6
+    ep: 18.5
   - rang: 2
     club: "SG Zürich 1"
-    mp: 4
-    ep: 11.5
+    mp: 6
+    ep: 16.5
   - rang: 3
-    club: "Tribschen 1"
+    club: "Nimzowitsch 1"
     mp: 4
-    ep: 11
+    ep: 16
   - rang: 4
+    club: "Sprengschach Wil 1"
+    mp: 3
+    ep: 11.5
+  - rang: 5
+    club: "St. Gallen 1"
+    mp: 3
+    ep: 10.5
+  - rang: 6
     club: "Bodan 1"
     mp: 2
-    ep: 8
-  - rang: 5
-    club: "Sprengschach Wil 1"
-    mp: 1
-    ep: 7
-  - rang: 6
-    club: "St. Gallen 1"
-    mp: 1
-    ep: 6
+    ep: 11.5
   - rang: 7
     club: "SV Wollishofen 2"
     mp: 0
-    ep: 4.5
+    ep: 8
   - rang: 8
     club: "SG Winterthur 2"
     mp: 0
-    ep: 3
+    ep: 3.5
+runden:
+  - runde: 1
+    von: 2026-11-14
+    bis: 2026-11-14
+  - runde: 2
+    von: 2026-11-21
+    bis: 2026-11-21
+  - runde: 3
+    von: 2026-12-12
+    bis: 2026-12-12
+  - runde: 4
+    von: 2027-01-23
+    bis: 2027-01-23
+  - runde: 5
+    von: 2027-02-06
+    bis: 2027-02-06
+  - runde: 6
+    von: 2027-02-20
+    bis: 2027-02-20
+  - runde: 7
+    von: 2027-03-06
+    bis: 2027-03-06

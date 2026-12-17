@@ -38,3 +38,31 @@ teams:
     club: "Glarus 1"
     mp: 3
     ep: 25
+runden:
+  - runde: 1
+    von: 2026-03-15
+    bis: 2026-03-15
+  - runde: 2
+    von: 2026-04-19
+    bis: 2026-04-19
+  - runde: 3
+    von: 2026-05-10
+    bis: 2026-05-10
+  - runde: 4
+    von: 2026-06-07
+    bis: 2026-06-07
+  - runde: 5
+    von: 2026-06-21
+    bis: 2026-06-21
+  - runde: 6
+    von: 2026-08-23
+    bis: 2026-08-23
+  - runde: 7
+    von: 2026-09-13
+    bis: 2026-09-13
+  - runde: 8
+    von: 2026-10-03
+    bis: 2026-10-03
+  - runde: 9
+    von: 2026-10-04
+    bis: 2026-10-04

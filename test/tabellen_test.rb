@@ -5,6 +5,8 @@
 
 require "minitest/autorun"
 require "tmpdir"
+require "yaml"
+require "date"
 load File.expand_path("../script/tabellen", __dir__)
 
 class TabellenTest < Minitest::Test
@@ -36,6 +38,49 @@ class TabellenTest < Minitest::Test
     tabelle = auswerten(seite("smm-doppelrunde"), team("smm", 2023, 3))
     assert_equal 4, tabelle[:ranking].size
     assert_equal [6, 6, true], tabelle.values_at(:runden, :gespielt, :schluss)
+  end
+
+  def test_sgm_runden_haben_einen_spieltag
+    runden = auswerten(seite("sgm-laufend"), team("sgm", 2027, 1))[:termine]
+    assert_equal (1..7).to_a, runden.map { |r| r[:runde] }
+    assert_equal({ runde: 1, von: "2026-11-14", bis: "2026-11-14" }, runden[0])
+    assert_equal({ runde: 7, von: "2027-03-06", bis: "2027-03-06" }, runden[6])
+  end
+
+  def test_smm_runden_haben_eine_spielwoche_auch_mit_spielfrei
+    runden = auswerten(seite("smm-spielfrei"), team("smm", 2026, 3))[:termine]
+    assert_equal 7, runden.size
+    assert_equal({ runde: 1, von: "2026-03-09", bis: "2026-03-14" }, runden[0])
+  end
+
+  def test_runden_sind_nach_nummer_sortiert
+    # swisschess lists this group's pairings starting with the 4. Runde.
+    runden = auswerten(seite("smm-doppelrunde"), team("smm", 2023, 3))[:termine]
+    assert_equal (1..6).to_a, runden.map { |r| r[:runde] }
+    assert_equal({ runde: 1, von: "2023-04-10", bis: "2023-04-16" }, runden[0])
+  end
+
+  def test_verschobene_paarung_weitet_die_runde
+    paarung = lambda do |von, bis|
+      { "round" => { "sort" => 2, "title" => "2. Runde" }, "play_date" => { "start" => von, "end" => bis } }
+    end
+    assert_equal [{ runde: 2, von: "2026-11-21", bis: "2026-12-05" }],
+                 termine([paarung.("2026-11-21", "2026-11-21"), paarung.("2026-12-05", "2026-12-05")], "u")
+  end
+
+  def test_runde_ohne_datum_scheitert
+    paarung = { "round" => { "sort" => 1, "title" => "1. Runde" }, "play_date" => nil }
+    fehler = assert_raises(Fehler) { termine([paarung], "u") }
+    assert_match "1. Runde", fehler.message
+  end
+
+  def test_yaml_nennt_die_runden
+    t = team("sgm", 2027, 1)
+    tabelle = auswerten(seite("sgm-laufend"), t)
+    daten = YAML.safe_load(yaml(t, tabelle[:ranking], tabelle[:schluss], tabelle[:termine]), permitted_classes: [Date])
+    assert_equal 7, daten["runden"].size
+    assert_equal({ "runde" => 2, "von" => Date.new(2026, 11, 21), "bis" => Date.new(2026, 11, 21) }, daten["runden"][1])
+    assert_equal 8, daten["teams"].size
   end
 
   def test_falsche_gruppe_fehlt_st_gallen

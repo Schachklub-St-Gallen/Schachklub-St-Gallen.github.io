@@ -42,3 +42,31 @@ teams:
     club: "Uzwil 1"
     mp: 4
     ep: 26
+runden:
+  - runde: 1
+    von: 2024-03-10
+    bis: 2024-03-10
+  - runde: 2
+    von: 2024-04-14
+    bis: 2024-04-14
+  - runde: 3
+    von: 2024-04-28
+    bis: 2024-04-28
+  - runde: 4
+    von: 2024-05-26
+    bis: 2024-05-26
+  - runde: 5
+    von: 2024-06-23
+    bis: 2024-06-23
+  - runde: 6
+    von: 2024-08-25
+    bis: 2024-08-25
+  - runde: 7
+    von: 2024-09-15
+    bis: 2024-09-15
+  - runde: 8
+    von: 2024-10-05
+    bis: 2024-10-05
+  - runde: 9
+    von: 2024-10-06
+    bis: 2024-10-06

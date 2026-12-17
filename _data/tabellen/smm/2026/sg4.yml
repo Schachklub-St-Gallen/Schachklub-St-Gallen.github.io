@@ -26,3 +26,19 @@ teams:
     club: "Triesen 4"
     mp: 0
     ep: 4
+runden:
+  - runde: 1
+    von: 2026-03-09
+    bis: 2026-03-14
+  - runde: 2
+    von: 2026-04-13
+    bis: 2026-04-18
+  - runde: 3
+    von: 2026-05-04
+    bis: 2026-05-09
+  - runde: 4
+    von: 2026-06-01
+    bis: 2026-06-06
+  - runde: 5
+    von: 2026-06-15
+    bis: 2026-06-20
