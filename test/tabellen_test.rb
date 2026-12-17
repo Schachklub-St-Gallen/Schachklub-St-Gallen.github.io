@@ -60,17 +60,30 @@ class TabellenTest < Minitest::Test
     assert_equal({ runde: 1, von: "2023-04-10", bis: "2023-04-16" }, runden[0])
   end
 
-  def test_verschobene_paarung_weitet_die_runde
-    paarung = lambda do |von, bis|
-      { "round" => { "sort" => 2, "title" => "2. Runde" }, "play_date" => { "start" => von, "end" => bis } }
-    end
-    assert_equal [{ runde: 2, von: "2026-11-21", bis: "2026-12-05" }],
-                 termine([paarung.("2026-11-21", "2026-11-21"), paarung.("2026-12-05", "2026-12-05")], "u")
+  def paarung(runde, heim, gast, von, bis = von)
+    { "round" => { "sort" => runde, "title" => "#{runde}. Runde" }, "play_date" => { "start" => von, "end" => bis },
+      "team_home" => { "title" => heim }, "team_guest" => { "title" => gast } }
+  end
+
+  def test_nachholspiel_hat_sein_eigenes_datum
+    runde = [paarung(1, "Triesen 1", "St. Gallen 1", "2023-11-18"), paarung(1, "Chur 1", "St. Gallen 2", "2023-11-04")]
+    assert_equal [{ runde: 1, von: "2023-11-18", bis: "2023-11-18" }], termine(runde, "St. Gallen 1", "u")
+    assert_equal [{ runde: 1, von: "2023-11-04", bis: "2023-11-04" }], termine(runde, "St. Gallen 2", "u")
+  end
+
+  def test_spielfreie_runde_hat_die_daten_der_gruppe
+    runde = [paarung(2, "Chur 1", "Wil 1", "2026-11-21"), paarung(2, "Thal 1", "Buchs 1", "2026-12-05")]
+    assert_equal [{ runde: 2, von: "2026-11-21", bis: "2026-12-05" }], termine(runde, "St. Gallen 3", "u")
+  end
+
+  def test_spielfreie_runde_der_aufzeichnung
+    # St. Gallen 3 is spielfrei in the 6. Runde of the recorded group.
+    runden = auswerten(seite("smm-spielfrei"), team("smm", 2026, 3))[:termine]
+    assert_equal({ runde: 6, von: "2026-08-17", bis: "2026-08-22" }, runden[5])
   end
 
   def test_runde_ohne_datum_scheitert
-    paarung = { "round" => { "sort" => 1, "title" => "1. Runde" }, "play_date" => nil }
-    fehler = assert_raises(Fehler) { termine([paarung], "u") }
+    fehler = assert_raises(Fehler) { termine([paarung(1, "St. Gallen 1", "Wil 1", nil)], "St. Gallen 1", "u") }
     assert_match "1. Runde", fehler.message
   end
 

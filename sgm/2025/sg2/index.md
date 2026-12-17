@@ -31,7 +31,7 @@ _Schlusstabelle nach der 7. Runde. Rang 1 qualifiziert sich für Aufstiegsspiele
 
 {% include sgm/2025/sg2/bericht-r7.md %}
 
-## 6. Runde - 09. Februar 2025
+## 6. Runde - 08. Februar 2025
 
 {% include sgm/2025/sg2/bericht-r6.md %}
 
@@ -47,7 +47,7 @@ _Schlusstabelle nach der 7. Runde. Rang 1 qualifiziert sich für Aufstiegsspiele
 
 {% include sgm/2025/sg2/bericht-r3.md %}
 
-## 2. Runde - 03. November 2024
+## 2. Runde - 02. November 2024
 
 {% include sgm/2025/sg2/bericht-r2.md %}
 

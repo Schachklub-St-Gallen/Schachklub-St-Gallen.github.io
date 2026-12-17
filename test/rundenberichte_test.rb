@@ -108,4 +108,60 @@ class RundenberichteTest < Minitest::Test
   def test_fehlende_seite_faellt_auf
     assert_equal ["#{BERICHT}: nicht eingebunden in #{SEITE}"], problems(match, nil)
   end
+
+  TABELLE = "_data/tabellen/sgm/2027/sg2.yml"
+
+  def runden(*termine)
+    "runden:\n" + termine.each_with_index.map { |(von, bis), i| "  - runde: #{i + 1}\n    von: #{von}\n    bis: #{bis}\n" }.join
+  end
+
+  def datum_probleme(seite, tabelle, pfad: SEITE, ausnahmen: {})
+    Dir.mktmpdir do |dir|
+      { pfad => seite, TABELLE.sub("sgm/2027/sg2", pfad.delete_suffix("/index.md")) => tabelle }.each do |datei, text|
+        next if text.nil?
+
+        FileUtils.mkdir_p(File.join(dir, File.dirname(datei)))
+        File.write(File.join(dir, datei), text)
+      end
+      Rundenberichte.datum_probleme(dir, ausnahmen)
+    end
+  end
+
+  def test_runde_an_einem_tag_traegt_diesen_tag
+    tabelle = runden(%w[2026-11-14 2026-11-14])
+    assert_empty datum_probleme("## 1. Runde - 14. November 2026\n", tabelle)
+    assert_equal ["#{SEITE}: «## 1. Runde - 15. November 2026»: laut swisschess der 14. November 2026 (#{TABELLE})"],
+                 datum_probleme("## 1. Runde - 15. November 2026\n", tabelle)
+  end
+
+  def test_runde_in_einer_woche_traegt_deren_samstag
+    # Mo-Sa (SMM 2026) and Mo-So (SMM 2023): the Saturday, not bis.
+    assert_empty datum_probleme("## 2. Runde - 18. April 2026\n## 1. Runde - 15. April 2023\n",
+                                runden(%w[2023-04-10 2023-04-16], %w[2026-04-13 2026-04-18]))
+    assert_equal ["#{SEITE}: «## 1. Runde - 16. April 2023»: laut swisschess der 15. April 2023 (#{TABELLE})"],
+                 datum_probleme("## 1. Runde - 16. April 2023\n", runden(%w[2023-04-10 2023-04-16]))
+  end
+
+  def test_einstellige_tage_mit_und_ohne_null
+    tabelle = runden(%w[2026-06-01 2026-06-06])
+    assert_empty datum_probleme("## 1. Runde - 06. Juni 2026\n", tabelle)
+    assert_empty datum_probleme("## 1. Runde - 6. Juni 2026\n", tabelle)
+  end
+
+  def test_ausnahme_mit_eigenem_datum_besteht
+    seite = "## 1. Runde - 31. August 2024\n"
+    tabelle = runden(%w[2024-09-09 2024-09-14])
+    refute_empty datum_probleme(seite, tabelle)
+    assert_empty datum_probleme(seite, tabelle, ausnahmen: { [SEITE, 1] => Date.new(2024, 8, 31) })
+  end
+
+  def test_ohne_daten_wird_nicht_geprueft
+    assert_empty datum_probleme("## 2. Runde - 1. Januar 2026\n", runden(%w[2026-11-14 2026-11-14]))
+    assert_empty datum_probleme("## 1. Runde - 1. Januar 2026\n", nil)
+  end
+
+  def test_unlesbares_datum_faellt_auf
+    assert_equal ["#{SEITE}: «## 1. Runde - 14. Novmber 2026»: Datum unlesbar (TT. Monat JJJJ)"],
+                 datum_probleme("## 1. Runde - 14. Novmber 2026\n", runden(%w[2026-11-14 2026-11-14]))
+  end
 end

@@ -22,7 +22,7 @@ unter Teamcaptain Ludwig Sapulowitsch. St. Gallen 3 belegte den 2. Platz und ste
 
 _Rang 1 und Rang 2 steigen direkt auf._
 
-## 6. Runde - 27. August 2023
+## 6. Runde - 26. August 2023
 
 {% include smm/2023/sg3/bericht-r6.md %}
 
@@ -34,7 +34,7 @@ _Rang 1 und Rang 2 steigen direkt auf._
 
 {% include smm/2023/sg3/bericht-r4.md %}
 
-## 3. Runde - 14. Mai 2023
+## 3. Runde - 13. Mai 2023
 
 {% include smm/2023/sg3/bericht-r3.md %}
 
