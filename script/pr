@@ -2,12 +2,18 @@
 # Push the current branch to origin and open a pull request for it against master of the club's repo.
 #   script/pr --title <titel> --body <text>        any further options go to gh pr create as they are
 #   script/pr --title <titel> --body-file <datei>
+#   script/pr --no-issue-check …                   skip the issue check below
 # Prints the PR's URL. Write the body with the pr skill.
+#
+# Before pushing, it checks for open issues whose title or text names a file the branch changes
+# (against origin/master). An issue that neither the body nor a commit of the branch names as #<n>
+# stops it: name it in the body ("Closes #<n>" or "Refs #<n>"), or pass --no-issue-check when it
+# stays open for other reasons. A fix that never names its issue leaves the issue open (#19, #51).
 #
 # Names the repo explicitly: this clone also has an `upstream` remote, the beautiful-jekyll theme
 # (daattali/beautiful-jekyll), and gh may resolve to it and open the PR there.
-# Exits 1 on master or a detached HEAD (commit on a branch first), or when push or gh fails;
-# 2 without arguments.
+# Exits 1 on master or a detached HEAD (commit on a branch first), when the issue check stops,
+# or when fetch, push or gh fails; 2 without arguments.
 set -euo pipefail
 
 repo=Schachklub-St-Gallen/Schachklub-St-Gallen.github.io
@@ -16,5 +22,51 @@ repo=Schachklub-St-Gallen/Schachklub-St-Gallen.github.io
 branch=$(git symbolic-ref --quiet --short HEAD) || { echo "script/pr: detached HEAD, check out a branch" >&2; exit 1; }
 [[ "$branch" != master ]] || { echo "script/pr: on master, commit on a new branch first" >&2; exit 1; }
 
+# Everything but --no-issue-check goes to gh; collect the body on the way.
+check=true
+args=()
+body=""
+prev=""
+for arg in "$@"; do
+  if [[ "$arg" == --no-issue-check ]]; then check=false; continue; fi
+  case "$prev" in
+    --body|-b) body+="$arg"$'\n' ;;
+    --body-file|-F) body+="$(cat -- "$arg")"$'\n' ;;
+  esac
+  case "$arg" in
+    --body=*) body+="${arg#--body=}"$'\n' ;;
+    --body-file=*) body+="$(cat -- "${arg#--body-file=}")"$'\n' ;;
+  esac
+  args+=("$arg")
+  prev=$arg
+done
+
+if $check; then
+  git fetch --quiet origin master
+  changed=$(git diff --name-only origin/master...HEAD)
+  named="$body$(git log --format=%B origin/master..HEAD)"
+  # One line per open issue: number, title, text (gh escapes the text's tabs and newlines).
+  issues=$(gh issue list --repo "$repo" --state open --limit 500 --json number,title,body \
+    --jq '.[] | [.number, .title, .body] | @tsv')
+  found=""
+  while IFS=$'\t' read -r number title text; do
+    [[ -n "$number" ]] || continue
+    if printf '%s\n' "$named" | grep -Eq "#${number}([^0-9]|\$)"; then continue; fi
+    files=""
+    while read -r file; do
+      if [[ -n "$file" && "$title $text" == *"$file"* ]]; then files+=" $file"; fi
+    done <<< "$changed"
+    if [[ -n "$files" ]]; then found+="  #$number $title:$files"$'\n'; fi
+  done <<< "$issues"
+  if [[ -n "$found" ]]; then
+    {
+      echo "script/pr: these open issues name a file this branch changes, and the PR does not name them:"
+      printf '%s' "$found"
+      echo 'Name each in the body ("Closes #<n>" or "Refs #<n>"), or pass --no-issue-check.'
+    } >&2
+    exit 1
+  fi
+fi
+
 git push --quiet --set-upstream origin "$branch"
-gh pr create --repo "$repo" --base master --head "$branch" "$@"
+gh pr create --repo "$repo" --base master --head "$branch" ${args[@]+"${args[@]}"}
