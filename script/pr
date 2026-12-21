@@ -6,7 +6,8 @@
 # Prints the PR's URL. Write the body with the pr skill.
 #
 # Before pushing, it checks for open issues whose title or text names a file the branch changes
-# (against origin/master). An issue that neither the body nor a commit of the branch names as #<n>
+# (against origin/master; a renamed file under both paths). An issue that neither the body (from
+# --body, -b, --body-file or -F, "-" being stdin) nor a commit of the branch names as #<n>
 # stops it: name it in the body ("Closes #<n>" or "Refs #<n>"), or pass --no-issue-check when it
 # stays open for other reasons. A fix that never names its issue leaves the issue open (#19, #51).
 #
@@ -23,19 +24,32 @@ branch=$(git symbolic-ref --quiet --short HEAD) || { echo "script/pr: detached H
 [[ "$branch" != master ]] || { echo "script/pr: on master, commit on a new branch first" >&2; exit 1; }
 
 # Everything but --no-issue-check goes to gh; collect the body on the way.
+# A body file "-" is stdin, which only one reader gets: keep it in a file and pass gh that.
 check=true
 args=()
 body=""
 prev=""
+stdin_body=""
+trap '[[ -z "$stdin_body" ]] || rm -f "$stdin_body"' EXIT
+body_file() {
+  if [[ "$1" == - ]]; then
+    stdin_body=$(mktemp "${TMPDIR:-/tmp}/script-pr.XXXXXX")
+    cat > "$stdin_body"
+    file=$stdin_body
+  else
+    file=$1
+  fi
+  body+="$(cat -- "$file")"$'\n'
+}
 for arg in "$@"; do
   if [[ "$arg" == --no-issue-check ]]; then check=false; continue; fi
   case "$prev" in
     --body|-b) body+="$arg"$'\n' ;;
-    --body-file|-F) body+="$(cat -- "$arg")"$'\n' ;;
+    --body-file|-F) body_file "$arg"; arg=$file ;;
   esac
   case "$arg" in
     --body=*) body+="${arg#--body=}"$'\n' ;;
-    --body-file=*) body+="$(cat -- "${arg#--body-file=}")"$'\n' ;;
+    --body-file=*) body_file "${arg#--body-file=}"; arg="--body-file=$file" ;;
   esac
   args+=("$arg")
   prev=$arg
@@ -43,18 +57,24 @@ done
 
 if $check; then
   git fetch --quiet origin master
-  changed=$(git diff --name-only origin/master...HEAD)
+  changed=$(git diff --name-only --no-renames origin/master...HEAD)  # a rename: old and new path
   named="$body$(git log --format=%B origin/master..HEAD)"
   # One line per open issue: number, title, text (gh escapes the text's tabs and newlines).
   issues=$(gh issue list --repo "$repo" --state open --limit 500 --json number,title,body \
     --jq '.[] | [.number, .title, .body] | @tsv')
+  path_start='[[:space:]`"'"'"'(<[]'
   found=""
   while IFS=$'\t' read -r number title text; do
     [[ -n "$number" ]] || continue
     if printf '%s\n' "$named" | grep -Eq "#${number}([^0-9]|\$)"; then continue; fi
+    # A path counts after the start, whitespace, a quote or an opening bracket, so a changed
+    # index.html is not turniere/index.html. gh writes the text's newlines and tabs as \n and \t.
+    words=" $title $text"
+    words=${words//\\n/ }
+    words=${words//\\t/ }
     files=""
     while read -r file; do
-      if [[ -n "$file" && "$title $text" == *"$file"* ]]; then files+=" $file"; fi
+      if [[ -n "$file" && "$words" == *$path_start"$file"* ]]; then files+=" $file"; fi
     done <<< "$changed"
     if [[ -n "$files" ]]; then found+="  #$number $title:$files"$'\n'; fi
   done <<< "$issues"
