@@ -124,8 +124,17 @@ if $external; then
   # Only 4xx counts as broken: timeouts and 5xx are usually temporary.
   # 405/429: sites that reject htmlproofer's request method or rate-limit it.
   # lichess.org answers every automated request with 403, though the links work.
+  # The Tagblatt article (403) and the Steckborn page (401) work too, but refuse requests from
+  # GitHub's runners (#30). Plain strings match only that exact link, so other links to
+  # tagblatt.ch or schachclub-steckborn.ch are still checked.
+  ignore_urls=(
+    '/localhost/'
+    '/lichess\.org/'
+    'https://www.tagblatt.ch/ostschweiz/stgallen/der-mann-der-schach-spricht-ld.306378'
+    'https://schachclub-steckborn.ch/events/tg-jst-rueckblick/tg-jst-rueckblick'
+  )
   proofer _site "${no_https[@]}" --only-4xx --ignore-status-codes 405,429 \
-    --ignore-urls '/localhost/,/lichess\.org/'
+    --ignore-urls "$(IFS=,; echo "${ignore_urls[*]}")"
 else
   proofer _site "${no_external[@]}" "${no_https[@]}"
 fi
