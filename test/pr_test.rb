@@ -17,7 +17,8 @@ class PrTest < Minitest::Test
     "25\tZwischentabellen automatisch\tEine Action führt `script/tabellen` aus.",
     "40\tStartseite der Turniere\tIn `turniere/index.html` fehlt ein Link.",
     "41\tTippfehler in seite.md\tSiehe Titel.",
-    "42\tLeere Zeile\tErste Zeile.\\nzeile.html zeigt nichts."
+    "42\tLeere Zeile\tErste Zeile.\\nzeile.html zeigt nichts.",
+    "43\tSpalten in breit.html\tFertig, wenn `script/check` grün ist."
   ].join("\n")
 
   def setup
@@ -36,7 +37,8 @@ class PrTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@repo, "_includes"))
     File.write(File.join(@repo, "_includes/resultate.html"), "alt\n")
     File.write(File.join(@repo, "andere.html"), "alt\n")
-    %w[index.html seite.md zeile.html].each { |datei| File.write(File.join(@repo, datei), "alt\n") }
+    FileUtils.mkdir_p(File.join(@repo, "script"))
+    %w[index.html seite.md zeile.html breit.html script/check].each { |datei| File.write(File.join(@repo, datei), "alt\n") }
     git.call("add", ".", chdir: @repo)
     git.call("commit", "--quiet", "-m", "Anfang", chdir: @repo)
     git.call("remote", "add", "origin", origin, chdir: @repo)
@@ -149,6 +151,21 @@ class PrTest < Minitest::Test
     status, out = pr("--title", "Zeile", "--body", "Nichts.")
     assert_equal 1, status, out
     assert_includes out, "#42"
+  end
+
+  def test_script_check_named_as_the_way_to_verify_does_not_stop
+    commit("script/check", "Neue Prüfung")
+    status, out = pr("--title", "Prüfung", "--body", "Nichts.")
+    assert_equal 0, status, out
+    assert_includes out, "PR CREATED"
+  end
+
+  def test_an_issue_that_names_script_check_still_stops_for_another_file
+    commit("script/check", "Neue Prüfung")
+    commit("breit.html", "Spalten")
+    status, out = pr("--title", "Spalten", "--body", "Nichts.")
+    assert_equal 1, status, out
+    assert_includes out, "#43 Spalten in breit.html: breit.html\n"
   end
 
   def test_every_way_to_pass_the_body_is_checked

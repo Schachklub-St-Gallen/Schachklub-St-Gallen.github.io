@@ -14,6 +14,7 @@ description: "Set up a new SMM or SGM Saison: Mannschaft pages, Teamcaptains, Zw
 2. **Teamcaptains**: replace `TEAMCAPTAIN` on every new page with the name.
    - Source: the season's PDF from the Schweizerischer Schachbund (Spielplan with the teams' contacts). Ask the user for its link. Without one, search swisschess.ch for it. If neither works, leave `TEAMCAPTAIN` for the user to fill in, and say so in the PR.
    - In the PDF each team is listed by its number and name (e.g. "14101 St. Gallen 1"), followed by its venue and then its Teamcaptain. Check that the PDF's group for each team matches the page's group text.
+   - Write each name in the form last season's Mannschaft pages use: the PDF's Anton Thaler is Toni Thaler there.
    - Publish names only: never the phone numbers or email addresses that the PDF also lists.
 3. **Zwischentabellen**: run `script/tabellen`. Done when it exits 0 and every new Mannschaft has a table under `_data/tabellen/<wettbewerb>/<jahr>/`.
 4. **Review** `git diff` and the new pages. Every page should have its group, its Teamcaptain and its table. Leave the Runde sections, the menu and the info page to the `runde-veroeffentlichen` skill: it adds and switches them with the first Rundenberichte.

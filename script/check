@@ -16,7 +16,8 @@
 # checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML,
 # that no tracked file links to the old adapter.swisschess.ch host,
 # that every Rundenbericht adds up and is on its Mannschaft page (script/lib/rundenberichte.rb),
-# that the menu and the info page link the aktuelle Saison (script/lib/aktuelle_saison.rb),
+# that the menu and the info page link the aktuelle Saison, and the info page names its
+# Teamcaptains as the Mannschaft pages do (script/lib/aktuelle_saison.rb),
 # and that the built site has no escaped link targets or raw source in meta descriptions.
 # Last, after the link check, it checks that no Mannschaft page still names its Teamcaptain as
 # TEAMCAPTAIN (script/saison's placeholder).
