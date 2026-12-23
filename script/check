@@ -8,7 +8,7 @@
 #                                          .github/workflows/external-links.yml)
 # Also runs the tests in test/ (script/tabellen against recorded swisschess pages, the image check,
 # the Rundenbericht check, script/rangliste, docx-zu-markdown, script/screenshot, script/ueberlauf,
-# script/pr's issue check, script/tabellen-texte),
+# script/pr's issue check, script/tabellen-texte, script/tabellen-github),
 # lints the workflows in .github/workflows with actionlint and shellcheck when actionlint is installed
 # (brew install actionlint shellcheck; CI's actionlint job always runs it),
 # checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML,

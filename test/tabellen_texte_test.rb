@@ -80,4 +80,11 @@ class TabellenTexteTest < Minitest::Test
     assert_match "Lauf teilweise fehlgeschlagen, siehe #7", zweimal
     assert_equal veraltet(alt, lauf: "https://l/3", issue: 7), zweimal
   end
+
+  def test_schliess_kommentare
+    assert_equal "> *Automatisch geschlossen: der [Zwischentabellen](#{LAUF})-Workflow-Lauf findet keine Änderung " \
+                 "gegenüber `master` mehr.*\n", pr_geschlossen(lauf: LAUF, base: "master")
+    assert_equal "> *Automatisch geschlossen: der [Zwischentabellen](#{LAUF})-Workflow-Lauf aktualisiert alle " \
+                 "Zwischentabellen wieder.*\n", issue_geschlossen(lauf: LAUF)
+  end
 end

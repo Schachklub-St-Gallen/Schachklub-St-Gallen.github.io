@@ -14,7 +14,12 @@
 #   script/tabellen-texte veraltet --lauf <url> --issue <n> < body
 #       an open bot PR's body with a note at the top that the run <url> failed and pushed nothing;
 #       a note from an earlier failed run is replaced
+#   script/tabellen-texte pr-geschlossen --lauf <url> --base <branch>
+#       the comment that closes the bot PR when the run finds no change against <branch>
+#   script/tabellen-texte issue-geschlossen --lauf <url>
+#       the comment that closes the failure issue after a fully successful run
 # <url> is the workflow run, linked at the top of each text.
+# script/tabellen-github posts the texts.
 # Exits 2 on a usage error.
 
 require "json"
@@ -24,6 +29,12 @@ LOG_ENDE = 20_000 # characters of a log that go into the issue
 VERALTET = "**Achtung: der [letzte Lauf]"
 
 def kopf(lauf) = "> *Automatisch erstellt vom [Zwischentabellen](#{lauf})-Workflow-Lauf.*"
+
+def geschlossen(lauf, grund) = "> *Automatisch geschlossen: der [Zwischentabellen](#{lauf})-Workflow-Lauf #{grund}.*\n"
+
+def pr_geschlossen(lauf:, base:) = geschlossen(lauf, "findet keine Änderung gegenüber `#{base}` mehr")
+
+def issue_geschlossen(lauf:) = geschlossen(lauf, "aktualisiert alle Zwischentabellen wieder")
 
 def block(text) = "```\n#{text.chomp}\n```"
 
@@ -67,7 +78,7 @@ def main(argv)
   befehl = argv.shift
   o = {}
   OptionParser.new do |p|
-    %w[lauf bericht log branch check-log].each { |k| p.on("--#{k} WERT") { |v| o[k] = v } }
+    %w[lauf bericht log branch base check-log].each { |k| p.on("--#{k} WERT") { |v| o[k] = v } }
     %w[status issue].each { |k| p.on("--#{k} N", Integer) { |v| o[k] = v } }
   end.parse!(argv)
   bericht = ->(pflicht) { File.exist?(o["bericht"].to_s) ? JSON.parse(File.read(o["bericht"])) : (pflicht ? raise(ArgumentError) : nil) }
@@ -78,12 +89,14 @@ def main(argv)
                       log: File.read(o.fetch("log")), branch: o.fetch("branch"),
                       check_log: o["check-log"] && File.read(o["check-log"]))
          when "veraltet" then veraltet($stdin.read, lauf: o.fetch("lauf"), issue: o.fetch("issue"))
+         when "pr-geschlossen" then pr_geschlossen(lauf: o.fetch("lauf"), base: o.fetch("base"))
+         when "issue-geschlossen" then issue_geschlossen(lauf: o.fetch("lauf"))
          else raise ArgumentError
          end
   print text
   0
 rescue ArgumentError, KeyError, OptionParser::ParseError
-  warn "usage: script/tabellen-texte pr|issue|veraltet ... (siehe Kopf des Scripts)"
+  warn "usage: script/tabellen-texte pr|issue|veraltet|pr-geschlossen|issue-geschlossen ... (siehe Kopf des Scripts)"
   2
 end
 
