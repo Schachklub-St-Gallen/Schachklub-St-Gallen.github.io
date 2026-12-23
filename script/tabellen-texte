@@ -1,0 +1,90 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The issue and PR texts of the Zwischentabellen workflow (.github/workflows/tabellen.yml), in Markdown
+# on stdout. <bericht> is the JSON report of script/tabellen --bericht (see its header).
+#   script/tabellen-texte pr --lauf <url> --bericht <datei> [--issue <n>]
+#       the bot PR's body: the changed tables, then the HINWEIS lines; with --issue, a note that the
+#       run partly failed (only Saisons missing), naming that issue
+#   script/tabellen-texte issue --lauf <url> --status <n> --bericht <datei> --log <datei> --branch <name>
+#                               [--check-log <datei>]
+#       the failure issue's body: what to do for script/tabellen's exit status <n>, its FEHLER lines
+#       (the end of its <log> when <bericht> does not exist), and with --check-log the end of the
+#       failed script/check and script/ueberlauf output
+#   script/tabellen-texte veraltet --lauf <url> --issue <n> < body
+#       an open bot PR's body with a note at the top that the run <url> failed and pushed nothing;
+#       a note from an earlier failed run is replaced
+# <url> is the workflow run, linked at the top of each text.
+# Exits 2 on a usage error.
+
+require "json"
+require "optparse"
+
+LOG_ENDE = 20_000 # characters of a log that go into the issue
+VERALTET = "**Achtung: der [letzte Lauf]"
+
+def kopf(lauf) = "> *Automatisch erstellt vom [Zwischentabellen](#{lauf})-Workflow-Lauf.*"
+
+def block(text) = "```\n#{text.chomp}\n```"
+
+def liste(zeilen) = zeilen.map { |z| "- #{z}" }.join("\n")
+
+def pr_text(lauf:, bericht:, issue: nil)
+  teile = [kopf(lauf)]
+  teile << "**Achtung: Lauf teilweise fehlgeschlagen, siehe ##{issue}.**" if issue
+  teile << liste(bericht["aenderungen"])
+  teile << liste(bericht["hinweise"]) unless bericht["hinweise"].empty?
+  "#{teile.join("\n\n")}\n"
+end
+
+def issue_text(lauf:, status:, bericht:, log:, branch:, check_log: nil)
+  teile = [kopf(lauf)]
+  case status
+  when 0 then nil
+  when 2
+    teile << "swisschess.ch führt eine Saison, die hier noch fehlt. Sie mit dem Skill `saison-anlegen` anlegen; " \
+             "die übrigen Zwischentabellen aktualisiert der Workflow weiterhin (PR vom Branch `#{branch}`, " \
+             "sobald sie sich ändern und `script/check` grün ist)."
+  else
+    teile << "Keine Zwischentabellen aktualisiert. Die Meldung nennt, was nicht stimmt (siehe Kopf von `script/tabellen`)."
+  end
+  teile << block(bericht ? bericht["fehler"].join("\n") : log[-LOG_ENDE..] || log) unless status.zero?
+  if check_log
+    teile << "Mit den neuen Tabellen schlägt `script/check` oder `script/ueberlauf` fehl; nichts gepusht."
+    teile << block(check_log[-LOG_ENDE..] || check_log)
+  end
+  "#{teile.join("\n\n")}\n"
+end
+
+def veraltet(body, lauf:, issue:)
+  kopfzeile, rest = body.split("\n\n", 2)
+  absaetze = rest.to_s.split("\n\n").reject { |a| a.start_with?(VERALTET) }
+  notiz = "#{VERALTET}(#{lauf}) ist fehlgeschlagen, siehe ##{issue}. Diese Tabellen stammen von einem früheren Lauf.**"
+  [kopfzeile, notiz, *absaetze].join("\n\n")
+end
+
+def main(argv)
+  befehl = argv.shift
+  o = {}
+  OptionParser.new do |p|
+    %w[lauf bericht log branch check-log].each { |k| p.on("--#{k} WERT") { |v| o[k] = v } }
+    %w[status issue].each { |k| p.on("--#{k} N", Integer) { |v| o[k] = v } }
+  end.parse!(argv)
+  bericht = ->(pflicht) { File.exist?(o["bericht"].to_s) ? JSON.parse(File.read(o["bericht"])) : (pflicht ? raise(ArgumentError) : nil) }
+  text = case befehl
+         when "pr" then pr_text(lauf: o.fetch("lauf"), bericht: bericht.(true), issue: o["issue"])
+         when "issue"
+           issue_text(lauf: o.fetch("lauf"), status: o.fetch("status"), bericht: bericht.(false),
+                      log: File.read(o.fetch("log")), branch: o.fetch("branch"),
+                      check_log: o["check-log"] && File.read(o["check-log"]))
+         when "veraltet" then veraltet($stdin.read, lauf: o.fetch("lauf"), issue: o.fetch("issue"))
+         else raise ArgumentError
+         end
+  print text
+  0
+rescue ArgumentError, KeyError, OptionParser::ParseError
+  warn "usage: script/tabellen-texte pr|issue|veraltet ... (siehe Kopf des Scripts)"
+  2
+end
+
+exit(main(ARGV.dup)) if $PROGRAM_NAME == __FILE__
