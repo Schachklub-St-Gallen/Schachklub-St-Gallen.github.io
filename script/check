@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # Build the site into _site and check its links as CI does (.github/workflows/ci.yml).
 #   script/check                           build, then check internal links
-#   script/check --skip-build              check internal links of the existing _site (CI on every push,
-#                                          after its own build)
+#   script/check --skip-build              check internal links of the existing _site (CI on every PR
+#                                          and push to master, after its own build)
 #   script/check --external                build, then also check external links
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
 # Also runs the tests in test/ (script/tabellen against recorded swisschess pages, the image check,
 # the Rundenbericht check, script/rangliste, docx-zu-markdown, script/screenshot, script/ueberlauf,
 # script/pr's issue check, script/tabellen-ergebnis, script/tabellen-texte, script/tabellen-github,
-# script/lint),
+# the steps of the Zwischentabellen workflow, script/lint; the workflow's test needs jq),
+# four files at a time; it prints one line per file, and the whole output of a failed one,
 # lints the workflows and bash scripts with script/lint when actionlint and shellcheck are installed
-# (brew install actionlint shellcheck; CI's build and lint jobs always run it),
+# (brew install actionlint shellcheck; the jobs in ci.yml always run it),
 # checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML,
 # that no tracked file links to the old adapter.swisschess.ch host,
 # that every Rundenbericht adds up and is on its Mannschaft page (script/lib/rundenberichte.rb),
@@ -19,7 +20,8 @@
 # Last, after the link check, it checks that no Mannschaft page still names its Teamcaptain as
 # TEAMCAPTAIN (script/saison's placeholder).
 # --external also checks that every swisschess.ch group link reaches its group without a redirect.
-# Exits non-zero on the first failure; on success it ends with one summary line.
+# Exits non-zero on the first failure, but runs all test files before it stops for a failed one;
+# on success it ends with one summary line.
 # BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
 # Every image in assets/img must be free of GPS data (in JPEG, PNG and WebP EXIF) and at most 1 MB
 # (script/lib/bilder.rb checks it, script/foto makes it so).
@@ -44,9 +46,21 @@ done
 
 source script/lib/jekyll.sh
 
-tests=0
-for t in test/*_test.rb; do ruby "$t"; tests=$((tests + 1)); done
-for t in test/*_test.py; do python3 -I "$t"; tests=$((tests + 1)); done
+run_test() {
+  local out
+  case "$1" in *.py) set -- "$1" python3 -I ;; *) set -- "$1" ruby ;; esac
+  if out=$("${@:2}" "$1" 2>&1); then
+    echo "$1: $(grep -E ' runs, |^Ran ' <<< "$out" || echo ok)"
+  else
+    printf '%s: gescheitert\n%s\n' "$1" "$out" >&2
+    return 1
+  fi
+}
+export -f run_test
+test_files=(test/*_test.rb test/*_test.py)
+tests=${#test_files[@]}
+# shellcheck disable=SC2016 # the inner bash expands $1; shellcheck before 0.12 reports it
+printf '%s\n' "${test_files[@]}" | xargs -n 1 -P 4 bash -c 'run_test "$1"' _
 
 if command -v actionlint > /dev/null && command -v shellcheck > /dev/null; then
   script/lint

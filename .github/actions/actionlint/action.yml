@@ -1,0 +1,11 @@
+name: Install actionlint
+description: Puts actionlint on the PATH, for script/lint and test/lint_test.rb (shellcheck is preinstalled on the runner)
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: 1.7.12
+      run: |
+        bash <(curl -sSfL "https://raw.githubusercontent.com/rhysd/actionlint/v$VERSION/scripts/download-actionlint.bash") "$VERSION" "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
