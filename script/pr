@@ -10,6 +10,7 @@
 # --body, -b, --body-file or -F, "-" being stdin) nor a commit of the branch names as #<n>
 # stops it: name it in the body ("Closes #<n>" or "Refs #<n>"), or pass --no-issue-check when it
 # stays open for other reasons. A fix that never names its issue leaves the issue open (#19, #51).
+# script/check does not count as a named file: most issues name it only as the way to verify.
 #
 # Names the repo explicitly: this clone also has an `upstream` remote, the beautiful-jekyll theme
 # (daattali/beautiful-jekyll), and gh may resolve to it and open the PR there.
@@ -74,7 +75,7 @@ if $check; then
     words=${words//\\t/ }
     files=""
     while read -r file; do
-      if [[ -n "$file" && "$words" == *$path_start"$file"* ]]; then files+=" $file"; fi
+      if [[ -n "$file" && "$file" != script/check && "$words" == *$path_start"$file"* ]]; then files+=" $file"; fi
     done <<< "$changed"
     if [[ -n "$files" ]]; then found+="  #$number $title:$files"$'\n'; fi
   done <<< "$issues"

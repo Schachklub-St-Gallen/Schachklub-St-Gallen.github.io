@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Tests for script/lib/aktuelle_saison.rb, script/check's check of the menu and info page links. Each test
+# Tests for script/lib/aktuelle_saison.rb, script/check's check of the menu and the info page. Each test
 # builds a small site in a temporary directory. Run: ruby test/aktuelle_saison_test.rb (script/check runs it).
 
 require "minitest/autorun"
@@ -11,10 +11,11 @@ require_relative "../script/lib/aktuelle_saison"
 class AktuelleSaisonTest < Minitest::Test
   BERICHTE = %w[smm/2025/sg1/bericht-r9 smm/2026/sg1/bericht-r1 sgm/2027/sg2/bericht-r1].freeze
 
-  def problems(berichte: BERICHTE, menue: { smm: 2026, sgm: 2027 }, info: { smm: [2026, 2026], sgm: [2027, 2027] }, zusatz: "")
+  def problems(berichte: BERICHTE, menue: { smm: 2026, sgm: 2027 }, info: { smm: [2026, 2026], sgm: [2027, 2027] }, zusatz: "", seiten: {})
     dateien = berichte.to_h { |b| ["_includes/#{b}.md", ""] }
     # Pages of a drawn Saison without a Rundenbericht.
     dateien["smm/2027/sg1/index.md"] = ""
+    seiten.each { |mannschaft, text| dateien["#{mannschaft}/index.md"] = text }
     dateien["_config.yml"] = menue.map { |w, jahr| "    - #{w.upcase}: \"#{w}/#{jahr}/sg1\"\n" }.join
     dateien["info/index.md"] = info.flat_map { |w, jahre| jahre.each_with_index.map { |j, i| "- [St. Gallen #{i + 1}](../#{w}/#{j}/sg#{i + 1}): Name\n" } }.join + zusatz
     Dir.mktmpdir do |dir|
@@ -54,6 +55,33 @@ class AktuelleSaisonTest < Minitest::Test
 
   def test_wettbewerb_ohne_rundenbericht_wird_uebersprungen
     assert_empty problems(berichte: %w[smm/2026/sg1/bericht-r1], menue: { smm: 2026 }, info: { smm: [2026] })
+  end
+
+  # Problems of the list item "- [St. Gallen 2](../smm/2026/sg2)<liste>" against its Mannschaft page.
+  def namen_problems(liste, seite)
+    problems(info: { sgm: [2027] }, zusatz: "- [St. Gallen 2](../smm/2026/sg2)#{liste}\n", seiten: { "smm/2026/sg2" => seite })
+  end
+
+  def test_teamcaptains_wie_auf_der_mannschaftsseite
+    assert_empty namen_problems(": Jan Muster", "spielt in der\n{% include x.html text=\"2. Liga\" %} unter Teamcaptain\nJan\nMuster. Mehr.")
+    assert_empty namen_problems(": Eva Beispiel und Jan Muster", "unter den\nTeamcaptains Jan Muster und Eva Beispiel. Mehr.")
+  end
+
+  def test_anderer_teamcaptain_faellt_auf
+    assert_equal ["info/index.md: Teamcaptain smm/2026/sg2: Eva Beispiel, auf der Mannschaftsseite Jan Muster"],
+                 namen_problems(": Eva Beispiel", "unter Teamcaptain Jan Muster.")
+  end
+
+  def test_einer_von_zwei_teamcaptains_genuegt_nicht
+    assert_equal ["info/index.md: Teamcaptain smm/2026/sg2: Jan Muster, auf der Mannschaftsseite Eva Beispiel, Jan Muster"],
+                 namen_problems(": Jan Muster", "unter den Teamcaptains Jan Muster und Eva Beispiel.")
+  end
+
+  def test_fehlende_namen_fallen_auf
+    assert_equal ["info/index.md: Teamcaptain smm/2026/sg2: kein Name, auf der Mannschaftsseite Jan Muster"],
+                 namen_problems("", "unter Teamcaptain Jan Muster.")
+    assert_equal ["smm/2026/sg2/index.md: kein Teamcaptain gefunden («unter Teamcaptain A.»)"],
+                 namen_problems(": Jan Muster", "St. Gallen 2 spielt in der 2. Liga.")
   end
 
   def test_fehlende_links_fallen_auf
