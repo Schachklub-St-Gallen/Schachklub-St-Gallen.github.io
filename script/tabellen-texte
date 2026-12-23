@@ -26,6 +26,7 @@ require "json"
 require "optparse"
 
 LOG_ENDE = 20_000 # characters of a log that go into the issue
+NUR_SAISONS_FEHLEN = 2 # script/tabellen's exit status when only Saisons are missing (see its header)
 VERALTET = "**Achtung: der [letzte Lauf]"
 
 def kopf(lauf) = "> *Automatisch erstellt vom [Zwischentabellen](#{lauf})-Workflow-Lauf.*"
@@ -52,7 +53,7 @@ def issue_text(lauf:, status:, bericht:, log:, branch:, check_log: nil)
   teile = [kopf(lauf)]
   case status
   when 0 then nil
-  when 2
+  when NUR_SAISONS_FEHLEN
     teile << "swisschess.ch führt eine Saison, die hier noch fehlt. Sie mit dem Skill `saison-anlegen` anlegen; " \
              "die übrigen Zwischentabellen aktualisiert der Workflow weiterhin (PR vom Branch `#{branch}`, " \
              "sobald sie sich ändern und `script/check` grün ist)."
@@ -70,27 +71,31 @@ end
 def veraltet(body, lauf:, issue:)
   kopfzeile, rest = body.split("\n\n", 2)
   absaetze = rest.to_s.split("\n\n").reject { |a| a.start_with?(VERALTET) }
-  notiz = "#{VERALTET}(#{lauf}) ist fehlgeschlagen, siehe ##{issue}. Diese Tabellen stammen von einem früheren Lauf.**"
+  notiz = "#{VERALTET}(#{lauf}) ist fehlgeschlagen, siehe ##{issue}. Diese Zwischentabellen stammen von einem früheren Lauf.**"
   [kopfzeile, notiz, *absaetze].join("\n\n")
 end
 
 def main(argv)
   befehl = argv.shift
-  o = {}
+  optionen = {}
   OptionParser.new do |p|
-    %w[lauf bericht log branch base check-log].each { |k| p.on("--#{k} WERT") { |v| o[k] = v } }
-    %w[status issue].each { |k| p.on("--#{k} N", Integer) { |v| o[k] = v } }
+    %w[lauf bericht log branch base check-log].each { |k| p.on("--#{k} WERT") { |v| optionen[k] = v } }
+    %w[status issue].each { |k| p.on("--#{k} N", Integer) { |v| optionen[k] = v } }
   end.parse!(argv)
-  bericht = ->(pflicht) { File.exist?(o["bericht"].to_s) ? JSON.parse(File.read(o["bericht"])) : (pflicht ? raise(ArgumentError) : nil) }
+  # The report of script/tabellen --bericht; nil when its file is missing, a usage error when required.
+  bericht_lesen = lambda do |erforderlich|
+    next JSON.parse(File.read(optionen["bericht"])) if File.exist?(optionen["bericht"].to_s)
+    raise ArgumentError if erforderlich
+  end
   text = case befehl
-         when "pr" then pr_text(lauf: o.fetch("lauf"), bericht: bericht.(true), issue: o["issue"])
+         when "pr" then pr_text(lauf: optionen.fetch("lauf"), bericht: bericht_lesen.(true), issue: optionen["issue"])
          when "issue"
-           issue_text(lauf: o.fetch("lauf"), status: o.fetch("status"), bericht: bericht.(false),
-                      log: File.read(o.fetch("log")), branch: o.fetch("branch"),
-                      check_log: o["check-log"] && File.read(o["check-log"]))
-         when "veraltet" then veraltet($stdin.read, lauf: o.fetch("lauf"), issue: o.fetch("issue"))
-         when "pr-geschlossen" then pr_geschlossen(lauf: o.fetch("lauf"), base: o.fetch("base"))
-         when "issue-geschlossen" then issue_geschlossen(lauf: o.fetch("lauf"))
+           issue_text(lauf: optionen.fetch("lauf"), status: optionen.fetch("status"), bericht: bericht_lesen.(false),
+                      log: File.read(optionen.fetch("log")), branch: optionen.fetch("branch"),
+                      check_log: optionen["check-log"] && File.read(optionen["check-log"]))
+         when "veraltet" then veraltet($stdin.read, lauf: optionen.fetch("lauf"), issue: optionen.fetch("issue"))
+         when "pr-geschlossen" then pr_geschlossen(lauf: optionen.fetch("lauf"), base: optionen.fetch("base"))
+         when "issue-geschlossen" then issue_geschlossen(lauf: optionen.fetch("lauf"))
          else raise ArgumentError
          end
   print text

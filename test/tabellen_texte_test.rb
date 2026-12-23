@@ -68,7 +68,7 @@ class TabellenTexteTest < Minitest::Test
     alt = "#{KOPF}\n\n- SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 5\n"
     neu = veraltet(alt, lauf: "https://l/2", issue: 7)
     assert_equal "#{KOPF}\n\n**Achtung: der [letzte Lauf](https://l/2) ist fehlgeschlagen, siehe #7. " \
-                 "Diese Tabellen stammen von einem früheren Lauf.**\n\n- SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 5\n", neu
+                 "Diese Zwischentabellen stammen von einem früheren Lauf.**\n\n- SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 5\n", neu
   end
 
   def test_veraltet_ersetzt_eine_fruehere_warnung
