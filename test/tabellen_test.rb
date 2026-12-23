@@ -209,6 +209,56 @@ class TabellenTest < Minitest::Test
     assert_match(/\ASGM: FEHLER: Saisonliste nicht lesbar/, bericht["fehler"].first)
   end
 
+  # Runs the real aktualisieren for St. Gallen 1 on the recorded SGM page (2 Runden played), with the
+  # table file in dir holding alt (none when nil) and the team's page showing Runde seite_runde.
+  # Returns the report and the table file's text.
+  def aktualisieren_offline(alt:, seite_runde: 0)
+    html = File.read(File.expand_path("fixtures/sgm-laufend.html", __dir__))
+    define_singleton_method(:holen) { |_url| html }
+    define_singleton_method(:veroeffentlichte_runde) { |_team| seite_runde }
+    Dir.mktmpdir do |dir|
+      datei = File.join(dir, "sgm", "sg1.yml")
+      t = team("sgm", 2027, 1)
+      t.define_singleton_method(:datei) { datei }
+      if alt
+        FileUtils.mkdir_p(File.dirname(datei))
+        File.write(datei, alt)
+      end
+      bericht = { aenderungen: [], teams: [], hinweise: [], fehler: [] }
+      capture_io { aktualisieren(t, bericht) }
+      [bericht, File.read(datei)]
+    end
+  end
+
+  def test_aktualisieren_meldet_eine_geaenderte_tabelle
+    t = team("sgm", 2027, 1)
+    neu = yaml(t, sgm_tabelle)
+    bericht, datei = aktualisieren_offline(alt: yaml(t, sgm_tabelle(gespielt: 1)))
+    assert_equal neu, datei
+    assert_equal 1, bericht[:aenderungen].size
+    assert_match(/\ASGM 2027 St. Gallen 1: 1 → 2 Runden gespielt, Rang \d+\z/, bericht[:aenderungen].first)
+    assert_equal ["SGM 2027 St. Gallen 1"], bericht[:teams].map(&:label)
+    assert_empty bericht[:hinweise]
+  end
+
+  def test_aktualisieren_meldet_eine_neue_tabelle
+    bericht, datei = aktualisieren_offline(alt: nil)
+    assert_equal yaml(team("sgm", 2027, 1), sgm_tabelle), datei
+    assert_match "neu, 2 Runden gespielt", bericht[:aenderungen].first
+  end
+
+  def test_aktualisieren_meldet_eine_unveraenderte_tabelle_nicht
+    bericht, = aktualisieren_offline(alt: yaml(team("sgm", 2027, 1), sgm_tabelle))
+    assert_empty bericht[:aenderungen]
+    assert_empty bericht[:teams]
+  end
+
+  def test_aktualisieren_meldet_den_hinweis
+    bericht, = aktualisieren_offline(alt: yaml(team("sgm", 2027, 1), sgm_tabelle), seite_runde: 3)
+    assert_equal 1, bericht[:hinweise].size
+    assert_match "HINWEIS: die Seite zeigt Runde 3, swisschess hat erst 2 Runden", bericht[:hinweise].first
+  end
+
   # The table of St. Gallen 1 after the 2. of 7 Runden of the recorded SGM group, and that table
   # changed: gespielt, St. Gallen 1's rank and the Schlusstabelle flag replaced.
   def sgm_tabelle(gespielt: 2, rang: nil, schluss: false)

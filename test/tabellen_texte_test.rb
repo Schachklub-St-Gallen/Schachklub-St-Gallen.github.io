@@ -64,6 +64,19 @@ class TabellenTexteTest < Minitest::Test
     assert_match "schlägt `script/check` oder `script/ueberlauf` fehl", text
   end
 
+  def test_issue_bei_gescheitertem_push
+    text = issue_text(lauf: LAUF, status: 0, bericht: bericht, log: "", branch: "tabellen/automatisch", push_log: "gh pr create failed\n")
+    assert_match "der Push auf `tabellen/automatisch` oder das Öffnen oder Aktualisieren des PRs ist fehlgeschlagen", text
+    assert_match "```\ngh pr create failed\n```", text
+    refute_match "Keine Zwischentabellen aktualisiert", text
+  end
+
+  def test_issue_bei_fehlender_saison_und_gescheitertem_push
+    text = issue_text(lauf: LAUF, status: 2, bericht: bericht(fehler: [SAISON]), log: "", branch: "b", push_log: "rejected\n")
+    assert_match SAISON, text
+    assert_match "```\nrejected\n```", text
+  end
+
   def test_veraltet_setzt_die_warnung_unter_den_kopf
     alt = "#{KOPF}\n\n- SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 5\n"
     neu = veraltet(alt, lauf: "https://l/2", issue: 7)

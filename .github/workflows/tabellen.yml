@@ -1,7 +1,7 @@
 # Updates the SMM and SGM Zwischentabellen (_data/tabellen) every day with script/tabellen, whose
-# header documents its exit status and its --bericht report; script/tabellen-texte writes the issue
-# and PR texts, script/tabellen-github finds, opens, updates and closes the issue and PR. The manual
-# route is the tabellen-aktualisieren skill.
+# header documents its exit status and its --bericht report; script/tabellen-ergebnis decides from them
+# whether a PR follows, script/tabellen-texte writes the issue and PR texts, script/tabellen-github finds,
+# opens, updates and closes the issue and PR. The manual route is the tabellen-aktualisieren skill.
 #
 # - The daily run works on master. A manual run works on the branch it is started from
 #   (gh workflow run tabellen.yml --ref <branch>), to try a change to this workflow before merging it.
@@ -18,6 +18,7 @@
 #   missing (script/tabellen's exit status says so), the PR with the other tables is still pushed;
 #   any other failure pushes nothing and marks an open bot PR as out of date, with a line at the top of
 #   its body that the next successful run removes. HINWEIS lines go into the PR body only.
+# - If the push or the PR step fails, the issue is opened or updated too and the run is red.
 # - The master ruleset requires extra approval for unattributed changes; whether commits by
 #   github-actions[bot] count as such is checked on the first bot PR and noted here.
 name: Zwischentabellen
@@ -55,16 +56,10 @@ jobs:
         run: |
           set +e
           script/tabellen --bericht "$RUNNER_TEMP/bericht.json" 2>&1 | tee "$RUNNER_TEMP/tabellen.log"
-          status=${PIPESTATUS[0]}
-          echo "status=$status" >> "$GITHUB_OUTPUT"
-          # Exit status: see script/tabellen's header. A PR only after 0 or 2 (only Saisons missing).
-          if [ "$status" = 0 ] || [ "$status" = 2 ]; then
-            [ -n "$(git status --porcelain -- _data/tabellen)" ] && changed=true || changed=false
-            echo "changed=$changed" >> "$GITHUB_OUTPUT"
-          fi
+          script/tabellen-ergebnis --status "${PIPESTATUS[0]}" --bericht "$RUNNER_TEMP/bericht.json" >> "$GITHUB_OUTPUT"
       - name: Check the site with the new tables
         id: check
-        if: steps.tabellen.outputs.changed == 'true'
+        if: steps.tabellen.outputs.ergebnis == 'geaendert'
         continue-on-error: true
         run: |
           { script/check && script/ueberlauf --site _site; } 2>&1 | tee "$RUNNER_TEMP/check.log"
@@ -79,36 +74,46 @@ jobs:
             "${check_log[@]}" | script/tabellen-github issue --titel "$ISSUE")
           echo "number=$number" >> "$GITHUB_OUTPUT"
       - name: Push branch and open or update PR
-        if: steps.tabellen.outputs.changed == 'true' && steps.check.outcome == 'success'
+        id: push
+        if: steps.tabellen.outputs.ergebnis == 'geaendert' && steps.check.outcome == 'success'
+        continue-on-error: true
         run: |
-          bericht=$RUNNER_TEMP/bericht.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -B "$BRANCH"
-          git add -- _data/tabellen
-          git commit --quiet -m "$(jq -r .titel "$bericht")"
-          git push --force origin "$BRANCH"
-          issue=()
-          if [ -n "${{ steps.issue.outputs.number }}" ]; then issue=(--issue "${{ steps.issue.outputs.number }}"); fi
-          script/tabellen-texte pr --lauf "$RUN_URL" --bericht "$bericht" "${issue[@]}" |
-            script/tabellen-github pr --branch "$BRANCH" --base "$BASE" --titel "$PR_TITLE"
+          {
+            bericht=$RUNNER_TEMP/bericht.json
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git checkout -B "$BRANCH"
+            git add -- _data/tabellen
+            git commit --quiet -m "$(jq -r .titel "$bericht")"
+            git push --force origin "$BRANCH"
+            issue=()
+            if [ -n "${{ steps.issue.outputs.number }}" ]; then issue=(--issue "${{ steps.issue.outputs.number }}"); fi
+            script/tabellen-texte pr --lauf "$RUN_URL" --bericht "$bericht" "${issue[@]}" |
+              script/tabellen-github pr --branch "$BRANCH" --base "$BASE" --titel "$PR_TITLE"
+          } 2>&1 | tee "$RUNNER_TEMP/push.log"
+      - name: Open or update issue after a failed push or PR
+        if: steps.push.outcome == 'failure'
+        run: |
+          script/tabellen-texte issue --lauf "$RUN_URL" --status "${{ steps.tabellen.outputs.status }}" \
+            --bericht "$RUNNER_TEMP/bericht.json" --log "$RUNNER_TEMP/tabellen.log" --branch "$BRANCH" \
+            --push-log "$RUNNER_TEMP/push.log" | script/tabellen-github issue --titel "$ISSUE"
       - name: Mark open PR as out of date
         # Nothing pushed because of a failure: the open bot PR holds an earlier run's tables.
-        if: (steps.tabellen.outputs.status != '0' && steps.tabellen.outputs.status != '2') || steps.check.outcome == 'failure'
+        if: steps.tabellen.outputs.ergebnis == 'fehler' || steps.check.outcome == 'failure'
         run: |
           script/tabellen-github pr-body --branch "$BRANCH" |
             script/tabellen-texte veraltet --lauf "$RUN_URL" --issue "${{ steps.issue.outputs.number }}" |
             script/tabellen-github pr-bearbeiten --branch "$BRANCH"
       - name: Close PR when the base is current
-        if: steps.tabellen.outputs.changed == 'false'
+        if: steps.tabellen.outputs.ergebnis == 'unveraendert'
         run: |
           script/tabellen-texte pr-geschlossen --lauf "$RUN_URL" --base "$BASE" |
             script/tabellen-github pr-schliessen --branch "$BRANCH"
       - name: Close issue after a successful run
-        if: steps.tabellen.outputs.status == '0' && steps.check.outcome != 'failure'
+        if: steps.tabellen.outputs.status == '0' && steps.check.outcome != 'failure' && steps.push.outcome != 'failure'
         run: |
           script/tabellen-texte issue-geschlossen --lauf "$RUN_URL" |
             script/tabellen-github issue-schliessen --titel "$ISSUE"
-      - name: Fail if script/tabellen or a check failed
-        if: steps.tabellen.outputs.status != '0' || steps.check.outcome == 'failure'
+      - name: Fail if script/tabellen, a check or the push failed
+        if: steps.tabellen.outputs.status != '0' || steps.check.outcome == 'failure' || steps.push.outcome == 'failure'
         run: exit 1

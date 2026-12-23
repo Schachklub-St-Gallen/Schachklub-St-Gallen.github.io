@@ -40,8 +40,8 @@ class Gh
 end
 
 def offenes_issue(gh, titel)
-  issues = JSON.parse(gh.call("issue", "list", "--state", "open", "--search", "in:title \"#{titel}\"",
-                              "--json", "number,title"))
+  # Without --search: its index lags, so it can miss an issue opened moments ago by the same run.
+  issues = JSON.parse(gh.call("issue", "list", "--state", "open", "--limit", "1000", "--json", "number,title"))
   issues.find { |i| i["title"] == titel }&.fetch("number")
 end
 

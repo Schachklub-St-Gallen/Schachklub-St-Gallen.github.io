@@ -41,6 +41,7 @@ class TabellenGithubTest < Minitest::Test
     out, = capture_io { main(["issue", "--titel", TITEL], gh: gh, stdin: StringIO.new("neu")) }
     assert_equal "7\n", out
     assert_equal [%w[issue edit 7 --body-file -], "neu"], gh.aufrufe.last
+    refute_includes gh.aufrufe.first.first, "--search", "der Suchindex kennt ein eben geöffnetes Issue noch nicht"
   end
 
   def test_issue_oeffnet_ein_neues_mit_label_bug

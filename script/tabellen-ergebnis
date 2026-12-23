@@ -1,0 +1,44 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# What a run of script/tabellen means for the Zwischentabellen workflow (.github/workflows/tabellen.yml),
+# as lines for $GITHUB_OUTPUT on stdout:
+#   script/tabellen-ergebnis --status <n> --bericht <datei>
+#       status=<n>     script/tabellen's exit status, as given
+#       ergebnis=...   geaendert     tables changed: check them, then push the bot PR
+#                      unveraendert  no table changed: an open bot PR is obsolete
+#                      fehler        a table or the season list could not be read: push nothing
+# When only Saisons are missing, the other tables count as geaendert or unveraendert. <bericht> is the
+# JSON report of script/tabellen --bericht; after a fehler it is not read, as it may not exist.
+# Exits 1 when the report is missing or unreadable, 2 on a usage error.
+
+require "json"
+require "optparse"
+require_relative "lib/tabellen_status"
+
+def ergebnis(status, bericht_datei)
+  return "fehler" unless [0, NUR_SAISONS_FEHLEN].include?(status)
+
+  JSON.parse(File.read(bericht_datei))["aenderungen"].empty? ? "unveraendert" : "geaendert"
+end
+
+def main(argv)
+  optionen = {}
+  OptionParser.new do |p|
+    p.on("--status N", Integer) { |v| optionen[:status] = v }
+    p.on("--bericht DATEI") { |v| optionen[:bericht] = v }
+  end.parse!(argv)
+  raise ArgumentError unless argv.empty? && optionen.size == 2
+
+  wort = ergebnis(optionen[:status], optionen[:bericht])
+  puts "status=#{optionen[:status]}", "ergebnis=#{wort}"
+  0
+rescue ArgumentError, OptionParser::ParseError
+  warn "usage: script/tabellen-ergebnis --status <n> --bericht <datei>"
+  2
+rescue SystemCallError, JSON::ParserError => e
+  warn "script/tabellen-ergebnis: #{e.message}"
+  1
+end
+
+exit(main(ARGV.dup)) if $PROGRAM_NAME == __FILE__

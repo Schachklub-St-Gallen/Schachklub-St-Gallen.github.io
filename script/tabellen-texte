@@ -7,10 +7,10 @@
 #       the bot PR's body: the changed tables, then the HINWEIS lines; with --issue, a note that the
 #       run partly failed (only Saisons missing), naming that issue
 #   script/tabellen-texte issue --lauf <url> --status <n> --bericht <datei> --log <datei> --branch <name>
-#                               [--check-log <datei>]
+#                               [--check-log <datei>] [--push-log <datei>]
 #       the failure issue's body: what to do for script/tabellen's exit status <n>, its FEHLER lines
 #       (the end of its <log> when <bericht> does not exist), and with --check-log the end of the
-#       failed script/check and script/ueberlauf output
+#       failed script/check and script/ueberlauf output, with --push-log that of the failed push or PR
 #   script/tabellen-texte veraltet --lauf <url> --issue <n> < body
 #       an open bot PR's body with a note at the top that the run <url> failed and pushed nothing;
 #       a note from an earlier failed run is replaced
@@ -24,9 +24,9 @@
 
 require "json"
 require "optparse"
+require_relative "lib/tabellen_status"
 
 LOG_ENDE = 20_000 # characters of a log that go into the issue
-NUR_SAISONS_FEHLEN = 2 # script/tabellen's exit status when only Saisons are missing (see its header)
 VERALTET = "**Achtung: der [letzte Lauf]"
 
 def kopf(lauf) = "> *Automatisch erstellt vom [Zwischentabellen](#{lauf})-Workflow-Lauf.*"
@@ -39,6 +39,8 @@ def issue_geschlossen(lauf:) = geschlossen(lauf, "aktualisiert alle Zwischentabe
 
 def block(text) = "```\n#{text.chomp}\n```"
 
+def log_ende(log) = log[-LOG_ENDE..] || log
+
 def liste(zeilen) = zeilen.map { |z| "- #{z}" }.join("\n")
 
 def pr_text(lauf:, bericht:, issue: nil)
@@ -49,7 +51,7 @@ def pr_text(lauf:, bericht:, issue: nil)
   "#{teile.join("\n\n")}\n"
 end
 
-def issue_text(lauf:, status:, bericht:, log:, branch:, check_log: nil)
+def issue_text(lauf:, status:, bericht:, log:, branch:, check_log: nil, push_log: nil)
   teile = [kopf(lauf)]
   case status
   when 0 then nil
@@ -60,10 +62,15 @@ def issue_text(lauf:, status:, bericht:, log:, branch:, check_log: nil)
   else
     teile << "Keine Zwischentabellen aktualisiert. Die Meldung nennt, was nicht stimmt (siehe Kopf von `script/tabellen`)."
   end
-  teile << block(bericht ? bericht["fehler"].join("\n") : log[-LOG_ENDE..] || log) unless status.zero?
+  teile << block(bericht ? bericht["fehler"].join("\n") : log_ende(log)) unless status.zero?
   if check_log
-    teile << "Mit den neuen Tabellen schlägt `script/check` oder `script/ueberlauf` fehl; nichts gepusht."
-    teile << block(check_log[-LOG_ENDE..] || check_log)
+    teile << "Mit den neuen Zwischentabellen schlägt `script/check` oder `script/ueberlauf` fehl; nichts gepusht."
+    teile << block(log_ende(check_log))
+  end
+  if push_log
+    teile << "Die neuen Zwischentabellen sind geprüft, aber der Push auf `#{branch}` oder das Öffnen oder Aktualisieren " \
+             "des PRs ist fehlgeschlagen."
+    teile << block(log_ende(push_log))
   end
   "#{teile.join("\n\n")}\n"
 end
@@ -79,7 +86,7 @@ def main(argv)
   befehl = argv.shift
   optionen = {}
   OptionParser.new do |p|
-    %w[lauf bericht log branch base check-log].each { |k| p.on("--#{k} WERT") { |v| optionen[k] = v } }
+    %w[lauf bericht log branch base check-log push-log].each { |k| p.on("--#{k} WERT") { |v| optionen[k] = v } }
     %w[status issue].each { |k| p.on("--#{k} N", Integer) { |v| optionen[k] = v } }
   end.parse!(argv)
   # The report of script/tabellen --bericht; nil when its file is missing, a usage error when required.
@@ -92,7 +99,8 @@ def main(argv)
          when "issue"
            issue_text(lauf: optionen.fetch("lauf"), status: optionen.fetch("status"), bericht: bericht_lesen.(false),
                       log: File.read(optionen.fetch("log")), branch: optionen.fetch("branch"),
-                      check_log: optionen["check-log"] && File.read(optionen["check-log"]))
+                      check_log: optionen["check-log"] && File.read(optionen["check-log"]),
+                      push_log: optionen["push-log"] && File.read(optionen["push-log"]))
          when "veraltet" then veraltet($stdin.read, lauf: optionen.fetch("lauf"), issue: optionen.fetch("issue"))
          when "pr-geschlossen" then pr_geschlossen(lauf: optionen.fetch("lauf"), base: optionen.fetch("base"))
          when "issue-geschlossen" then issue_geschlossen(lauf: optionen.fetch("lauf"))

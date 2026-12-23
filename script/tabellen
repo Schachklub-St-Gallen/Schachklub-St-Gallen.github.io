@@ -65,6 +65,7 @@ require "net/http"
 require "uri"
 require "yaml"
 require "date"
+require_relative "lib/tabellen_status"
 
 ROOT = File.expand_path("..", __dir__)
 WETTBEWERBE = %w[smm sgm].freeze
@@ -292,7 +293,6 @@ def fehlende_saisons(wettbewerb, state, url, neueste)
 end
 
 USAGE = "usage: script/tabellen [--alle] [--bericht <datei>]"
-NUR_SAISONS_FEHLEN = 2
 
 # The exit status for the given numbers of missing seasons and of other failures.
 def exit_status(saison_fehler, andere_fehler)
