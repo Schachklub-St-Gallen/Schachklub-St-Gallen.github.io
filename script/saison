@@ -75,7 +75,9 @@ def mannschaften(wettbewerb, jahr, ligen, &laden)
   ohne_teams = []
   ligen.each do |liga|
     liga["groups"].each do |gruppe|
-      url = "https://swisschess.ch/de/t/#{wettbewerb}/#{jahr}/#{liga["short"]}/#{gruppe["short"]}"
+      # Encoded for the URL and the page's include: swisschess has codes with a space ("NW 3", SMM 2027).
+      code = URI.encode_uri_component(gruppe["short"])
+      url = "https://swisschess.ch/de/t/#{wettbewerb}/#{jahr}/#{liga["short"]}/#{code}"
       begin
         namen = teamnamen(laden.(url), url)
       rescue Fehler => e
@@ -89,7 +91,7 @@ def mannschaften(wettbewerb, jahr, ligen, &laden)
           raise Fehler, "St. Gallen #{nummer} steht in zwei Gruppen: #{gefunden[nummer.to_i].text} und #{url}"
         end
 
-        gefunden[nummer.to_i] = Mannschaft.new(nummer: nummer.to_i, liga: liga["short"], gruppe: gruppe["short"],
+        gefunden[nummer.to_i] = Mannschaft.new(nummer: nummer.to_i, liga: liga["short"], gruppe: code,
                                                text: gruppentext(wettbewerb, liga, gruppe))
       end
     end

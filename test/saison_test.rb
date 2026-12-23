@@ -56,6 +56,13 @@ class SaisonTest < Minitest::Test
     assert_equal ["3RL", "S", "3. Regionalliga, Zone S"], liste[2].to_a.drop(1)
   end
 
+  def test_gruppencode_mit_leerzeichen
+    ligen = [{ "short" => "3", "title" => "3. Liga", "groups" => [{ "short" => "NW1", "title" => "Nordwest 1" }, { "short" => "NW 3", "title" => "Nordwest 3" }] }]
+    seiten = { "https://swisschess.ch/de/t/smm/2027/3/NW1" => gruppe("Olten 3"), "https://swisschess.ch/de/t/smm/2027/3/NW%203" => gruppe("St. Gallen 3") }
+    liste = mannschaften("smm", 2027, ligen) { |url| seiten.fetch(url) }
+    assert_equal [["3", "NW%203", "3. Liga, Gruppe Nordwest 3"]], liste.map { |m| m.to_a.drop(1) }
+  end
+
   def test_mannschaft_in_zwei_gruppen
     ligen = [{ "short" => "3RL", "title" => "3. Regionalliga", "groups" => [{ "short" => "S", "title" => "Zone S" }, { "short" => "T", "title" => "Zone T" }] }]
     fehler = assert_raises(Fehler) { mannschaften("sgm", 2027, ligen) { gruppe("St. Gallen 3") } }
