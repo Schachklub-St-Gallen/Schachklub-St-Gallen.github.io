@@ -90,7 +90,8 @@ class TabellenTest < Minitest::Test
   def test_yaml_nennt_die_runden
     t = team("sgm", 2027, 1)
     tabelle = auswerten(seite("sgm-laufend"), t)
-    daten = YAML.safe_load(yaml(t, tabelle[:ranking], tabelle[:schluss], tabelle[:termine]), permitted_classes: [Date])
+    daten = YAML.safe_load(yaml(t, tabelle), permitted_classes: [Date])
+    assert_equal 2, daten["gespielt"]
     assert_equal 7, daten["runden"].size
     assert_equal({ "runde" => 2, "von" => Date.new(2026, 11, 21), "bis" => Date.new(2026, 11, 21) }, daten["runden"][1])
     assert_equal 8, daten["teams"].size
@@ -144,6 +145,163 @@ class TabellenTest < Minitest::Test
     assert_nil rueckstand_hinweis(t, 3, 3)
     assert_nil rueckstand_hinweis(t, 3, 2)
     assert_nil rueckstand_hinweis(t, 0, 0)
+  end
+
+  def test_exit_status_unterscheidet_fehlende_saisons
+    assert_equal 0, exit_status(0, 0)
+    assert_equal 2, exit_status(1, 0), "nur fehlende Saisons: die übrigen Tabellen sind aktuell"
+    assert_equal 2, exit_status(3, 0)
+    assert_equal 1, exit_status(0, 1)
+    assert_equal 1, exit_status(2, 1), "ein anderer FEHLER überwiegt eine fehlende Saison"
+  end
+
+  # Runs main with --alle --bericht offline: teams and aktualisieren are replaced, a team in kaputt
+  # fails like an unreachable group page, and the others return a group page whose season list is
+  # saisons. Returns the exit status and the report.
+  def main_offline(liste, saisons, kaputt: [])
+    state = { "ssb_tournament-seasons-sgm" => saisons }
+    define_singleton_method(:teams) { liste }
+    define_singleton_method(:aktualisieren) do |team, bericht|
+      raise Fehler, "#{team.url}: HTTP 500" if kaputt.include?(team)
+
+      bericht[:aenderungen] << "#{team.label}: 3 Runden gespielt, Rang 5"
+      bericht[:teams] << team
+      state
+    end
+    Dir.mktmpdir do |dir|
+      datei = File.join(dir, "bericht.json")
+      status = nil
+      capture_io { status = main(["--alle", "--bericht", datei]) }
+      [status, JSON.parse(File.read(datei))]
+    end
+  end
+
+  SAISON_2027 = { "season" => 2027, "leagues" => [{ "short" => "1" }] }.freeze
+  SAISON_2028 = { "season" => 2028, "leagues" => [{ "short" => "1" }] }.freeze
+
+  def test_main_ohne_fehler_schreibt_den_bericht
+    status, bericht = main_offline([team("sgm", 2027, 1)], [SAISON_2027])
+    assert_equal 0, status
+    assert_equal "Zwischentabellen: SGM 2027 St. Gallen 1", bericht["titel"]
+    assert_equal ["SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 5"], bericht["aenderungen"]
+    assert_empty bericht["fehler"]
+  end
+
+  def test_main_zaehlt_eine_fehlende_saison_fuer_sich
+    status, bericht = main_offline([team("sgm", 2027, 1)], [SAISON_2027, SAISON_2028])
+    assert_equal NUR_SAISONS_FEHLEN, status
+    assert_equal 1, bericht["fehler"].size
+    assert_match(/\ASGM 2028: FEHLER: .*saison-anlegen/, bericht["fehler"].first)
+    assert_equal "Zwischentabellen: SGM 2027 St. Gallen 1", bericht["titel"], "die übrigen Tabellen sind aktualisiert"
+  end
+
+  def test_main_ein_tabellenfehler_ueberwiegt_eine_fehlende_saison
+    kaputt = team("sgm", 2027, 2)
+    status, bericht = main_offline([team("sgm", 2027, 1), kaputt], [SAISON_2027, SAISON_2028], kaputt: [kaputt])
+    assert_equal 1, status
+    assert_equal ["SGM 2027 St. Gallen 2: FEHLER: #{kaputt.url}: HTTP 500"], bericht["fehler"].grep(/St. Gallen 2/)
+    assert_equal 1, bericht["fehler"].grep(/SGM 2028/).size
+  end
+
+  def test_main_eine_unlesbare_saisonliste_ist_ein_anderer_fehler
+    status, bericht = main_offline([team("sgm", 2027, 1)], nil)
+    assert_equal 1, status
+    assert_match(/\ASGM: FEHLER: Saisonliste nicht lesbar/, bericht["fehler"].first)
+  end
+
+  # Runs the real aktualisieren for St. Gallen 1 on the recorded SGM page (2 Runden played), with the
+  # table file in dir holding alt (none when nil) and the team's page showing Runde seite_runde.
+  # Returns the report and the table file's text.
+  def aktualisieren_offline(alt:, seite_runde: 0)
+    html = File.read(File.expand_path("fixtures/sgm-laufend.html", __dir__))
+    define_singleton_method(:holen) { |_url| html }
+    define_singleton_method(:veroeffentlichte_runde) { |_team| seite_runde }
+    Dir.mktmpdir do |dir|
+      datei = File.join(dir, "sgm", "sg1.yml")
+      t = team("sgm", 2027, 1)
+      t.define_singleton_method(:datei) { datei }
+      if alt
+        FileUtils.mkdir_p(File.dirname(datei))
+        File.write(datei, alt)
+      end
+      bericht = { aenderungen: [], teams: [], hinweise: [], fehler: [] }
+      capture_io { aktualisieren(t, bericht) }
+      [bericht, File.read(datei)]
+    end
+  end
+
+  def test_aktualisieren_meldet_eine_geaenderte_tabelle
+    t = team("sgm", 2027, 1)
+    neu = yaml(t, sgm_tabelle)
+    bericht, datei = aktualisieren_offline(alt: yaml(t, sgm_tabelle(gespielt: 1)))
+    assert_equal neu, datei
+    assert_equal 1, bericht[:aenderungen].size
+    assert_match(/\ASGM 2027 St. Gallen 1: 1 → 2 Runden gespielt, Rang \d+\z/, bericht[:aenderungen].first)
+    assert_equal ["SGM 2027 St. Gallen 1"], bericht[:teams].map(&:label)
+    assert_empty bericht[:hinweise]
+  end
+
+  def test_aktualisieren_meldet_eine_neue_tabelle
+    bericht, datei = aktualisieren_offline(alt: nil)
+    assert_equal yaml(team("sgm", 2027, 1), sgm_tabelle), datei
+    assert_match "neu, 2 Runden gespielt", bericht[:aenderungen].first
+  end
+
+  def test_aktualisieren_meldet_eine_unveraenderte_tabelle_nicht
+    bericht, = aktualisieren_offline(alt: yaml(team("sgm", 2027, 1), sgm_tabelle))
+    assert_empty bericht[:aenderungen]
+    assert_empty bericht[:teams]
+  end
+
+  def test_aktualisieren_meldet_den_hinweis
+    bericht, = aktualisieren_offline(alt: yaml(team("sgm", 2027, 1), sgm_tabelle), seite_runde: 3)
+    assert_equal 1, bericht[:hinweise].size
+    assert_match "HINWEIS: die Seite zeigt Runde 3, swisschess hat erst 2 Runden", bericht[:hinweise].first
+  end
+
+  # The table of St. Gallen 1 after the 2. of 7 Runden of the recorded SGM group, and that table
+  # changed: gespielt, St. Gallen 1's rank and the Schlusstabelle flag replaced.
+  def sgm_tabelle(gespielt: 2, rang: nil, schluss: false)
+    tabelle = auswerten(seite("sgm-laufend"), team("sgm", 2027, 1))
+    ranking = tabelle[:ranking].map { |t| t["name"] == "St. Gallen 1" && rang ? t.merge("rank" => rang) : t }
+    tabelle.merge(gespielt: gespielt, ranking: ranking, schluss: schluss)
+  end
+
+  def test_aenderung_nennt_runden_und_rang_vorher_und_nachher
+    t = team("sgm", 2027, 1)
+    alt = yaml(t, sgm_tabelle(gespielt: 2, rang: 4))
+    assert_equal "SGM 2027 St. Gallen 1: 2 → 3 Runden gespielt, Rang 4 → 2", aenderung(t, alt, sgm_tabelle(gespielt: 3, rang: 2))
+  end
+
+  def test_aenderung_ohne_wechsel_nennt_den_stand
+    t = team("sgm", 2027, 1)
+    alt = yaml(t, sgm_tabelle(gespielt: 3, rang: 2))
+    assert_equal "SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 2", aenderung(t, alt, sgm_tabelle(gespielt: 3, rang: 2))
+  end
+
+  def test_aenderung_der_schlusstabelle
+    t = team("sgm", 2027, 1)
+    alt = yaml(t, sgm_tabelle(gespielt: 6, rang: 3))
+    assert_equal "SGM 2027 St. Gallen 1: 6 → 7 Runden gespielt, Rang 3 → 1, Schlusstabelle",
+                 aenderung(t, alt, sgm_tabelle(gespielt: 7, rang: 1, schluss: true))
+  end
+
+  def test_aenderung_einer_alten_tabelle_ohne_gespielt
+    # Tables written before script/tabellen recorded gespielt.
+    t = team("sgm", 2027, 1)
+    alt = yaml(t, sgm_tabelle(rang: 4)).sub(/^gespielt: .*\n/, "")
+    assert_equal "SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 4 → 2", aenderung(t, alt, sgm_tabelle(gespielt: 3, rang: 2))
+  end
+
+  def test_aenderung_einer_neuen_tabelle
+    t = team("sgm", 2027, 1)
+    assert_equal "SGM 2027 St. Gallen 1: neu, 0 Runden gespielt, Rang 1", aenderung(t, nil, sgm_tabelle(gespielt: 0, rang: 1))
+  end
+
+  def test_commit_titel_fasst_die_mannschaften_einer_saison_zusammen
+    teams = [team("smm", 2026, 3), team("sgm", 2027, 2), team("sgm", 2027, 1), team("sgm", 2026, 4)]
+    assert_equal "Zwischentabellen: SGM 2026 St. Gallen 4; SGM 2027 St. Gallen 1, 2; SMM 2026 St. Gallen 3",
+                 commit_titel(teams)
   end
 
   def test_halbe_punkte_bleiben_zahlen

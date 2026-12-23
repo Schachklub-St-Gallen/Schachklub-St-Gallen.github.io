@@ -1,0 +1,116 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The bot PR and failure issue of the Zwischentabellen workflow (.github/workflows/tabellen.yml):
+# finds the open one through gh and updates, opens or closes it. A body or comment comes on stdin,
+# as script/tabellen-texte writes it.
+#   script/tabellen-github issue --titel <titel> < body
+#       the open issue with exactly this title gets the body, else an issue is opened with label bug;
+#       prints its number
+#   script/tabellen-github issue-schliessen --titel <titel> < kommentar
+#       closes the open issue with exactly this title with the comment; nothing if there is none
+#   script/tabellen-github pr --branch <branch> --base <base> --titel <titel> < body
+#       the open PR from <branch> gets the title and body, else a PR from <branch> into <base> is opened;
+#       prints its URL
+#   script/tabellen-github pr-body --branch <branch>
+#       prints the body of the open PR from <branch>; nothing if there is none
+#   script/tabellen-github pr-bearbeiten --branch <branch> < body
+#       the open PR from <branch> gets the body; nothing if there is none
+#   script/tabellen-github pr-schliessen --branch <branch> < kommentar
+#       closes the open PR from <branch> with the comment; nothing if there is none
+# Every gh call goes to the repo in GH_REPO (the workflow sets it), never to the theme's upstream.
+# Exits 1 when gh fails, 2 on a usage error or without GH_REPO.
+
+require "json"
+require "open3"
+require "optparse"
+
+# gh, run against one repo: call(*args, stdin: text) returns its stdout and raises when it fails.
+class Gh
+  def initialize(repo)
+    @repo = repo
+  end
+
+  def call(*args, stdin: "")
+    out, status = Open3.capture2("gh", *args, "-R", @repo, stdin_data: stdin)
+    raise "gh #{args.first(2).join(" ")} failed (exit #{status.exitstatus})" unless status.success?
+
+    out
+  end
+end
+
+def offenes_issue(gh, titel)
+  # Without --search: its index lags, so it can miss an issue opened moments ago by the same run.
+  issues = JSON.parse(gh.call("issue", "list", "--state", "open", "--limit", "1000", "--json", "number,title"))
+  issues.find { |i| i["title"] == titel }&.fetch("number")
+end
+
+def offener_pr(gh, branch)
+  JSON.parse(gh.call("pr", "list", "--head", branch, "--state", "open", "--json", "number,body")).first
+end
+
+def issue_melden(gh, titel:, body:)
+  if (nummer = offenes_issue(gh, titel))
+    gh.call("issue", "edit", nummer.to_s, "--body-file", "-", stdin: body)
+    nummer
+  else
+    gh.call("issue", "create", "--title", titel, "--body-file", "-", "--label", "bug", stdin: body)[/\d+\s*\z/].to_i
+  end
+end
+
+def issue_schliessen(gh, titel:, kommentar:)
+  nummer = offenes_issue(gh, titel) or return
+  gh.call("issue", "close", nummer.to_s, "--comment", kommentar)
+end
+
+def pr_melden(gh, branch:, base:, titel:, body:)
+  if (pr = offener_pr(gh, branch))
+    gh.call("pr", "edit", pr["number"].to_s, "--title", titel, "--body-file", "-", stdin: body)
+  else
+    gh.call("pr", "create", "--base", base, "--head", branch, "--title", titel, "--body-file", "-", stdin: body)
+  end
+end
+
+def pr_body(gh, branch:) = offener_pr(gh, branch)&.fetch("body").to_s
+
+def pr_bearbeiten(gh, branch:, body:)
+  pr = offener_pr(gh, branch) or return
+  gh.call("pr", "edit", pr["number"].to_s, "--body-file", "-", stdin: body)
+end
+
+def pr_schliessen(gh, branch:, kommentar:)
+  pr = offener_pr(gh, branch) or return
+  gh.call("pr", "close", pr["number"].to_s, "--comment", kommentar)
+end
+
+def main(argv, gh: nil, stdin: $stdin)
+  befehl = argv.shift
+  optionen = {}
+  OptionParser.new do |p|
+    %w[titel branch base].each { |k| p.on("--#{k} WERT") { |v| optionen[k] = v } }
+  end.parse!(argv)
+  raise ArgumentError unless argv.empty?
+
+  gh ||= Gh.new(ENV.fetch("GH_REPO"))
+  case befehl
+  when "issue" then puts issue_melden(gh, titel: optionen.fetch("titel"), body: stdin.read)
+  when "issue-schliessen" then issue_schliessen(gh, titel: optionen.fetch("titel"), kommentar: stdin.read)
+  when "pr"
+    print pr_melden(gh, branch: optionen.fetch("branch"), base: optionen.fetch("base"),
+                        titel: optionen.fetch("titel"), body: stdin.read)
+  when "pr-body" then print pr_body(gh, branch: optionen.fetch("branch"))
+  when "pr-bearbeiten" then pr_bearbeiten(gh, branch: optionen.fetch("branch"), body: stdin.read)
+  when "pr-schliessen" then pr_schliessen(gh, branch: optionen.fetch("branch"), kommentar: stdin.read)
+  else raise ArgumentError
+  end
+  0
+rescue ArgumentError, KeyError, OptionParser::ParseError
+  warn "usage: script/tabellen-github issue|issue-schliessen|pr|pr-body|pr-bearbeiten|pr-schliessen ... " \
+       "(siehe Kopf des Scripts; GH_REPO muss gesetzt sein)"
+  2
+rescue RuntimeError => e
+  warn "script/tabellen-github: #{e.message}"
+  1
+end
+
+exit(main(ARGV.dup)) if $PROGRAM_NAME == __FILE__

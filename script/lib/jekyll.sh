@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Sourced by script/check, script/serve and script/screenshot: runs Jekyll on Ruby 3.3 or newer (.ruby-version).
 #   jekyll_run <jekyll args…>   on Ruby < 4: through appraisal, every appraisal in turn (jekyll 3 and 4)
 #                               unless APPRAISAL names one; on Ruby 4: through a temp Gemfile
@@ -25,12 +26,13 @@ jekyll_run() {
   if (( ruby_major < 4 )); then
     bundle check >/dev/null || bundle install
     bundle exec appraisal install
-    bundle exec appraisal ${APPRAISAL:-} jekyll "$@"
+    bundle exec appraisal ${APPRAISAL:+"$APPRAISAL"} jekyll "$@"
   else
     local dir gemfile
     dir=$(mktemp -d)
     gemfile=$dir/Gemfile
     # Expanded now: the trap runs after this function returns, when its locals are gone.
+    # shellcheck disable=SC2064
     trap "rm -rf '$dir'" EXIT
     cat > "$gemfile" <<EOF
 eval_gemfile "$PWD/Gemfile"
