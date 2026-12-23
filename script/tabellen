@@ -5,8 +5,8 @@
 # _data/tabellen/<wettbewerb>/<jahr>/sg<N>.yml, which _includes/tabelle.html renders.
 # Each file holds quelle (the group URL), schluss, gespielt (the Runden with results), teams (rang,
 # club, mp, ep) and runden: the team's Spielplan dates, one entry per Runde in order, as {runde, von,
-# bis}, from the team's own pairing, so a Nachholspiel has its own date. A Runde with a fixed day has von == bis (SGM, the upper SMM leagues);
-# otherwise it is the week the match is played in. In a Runde the team is spielfrei, von and bis
+# bis}, from the team's own pairing, so a Nachholspiel has its own date. A Runde with a fixed day has
+# von == bis (SGM, the upper SMM leagues); otherwise it is the week the match is played in. In a Runde the team is spielfrei, von and bis
 # span the dates of the group's pairings.
 #   script/tabellen          update every table that is not yet a Schlusstabelle (schluss: true)
 #   script/tabellen --alle   update every table, Schlusstabellen included
@@ -70,10 +70,12 @@ ROOT = File.expand_path("..", __dir__)
 WETTBEWERBE = %w[smm sgm].freeze
 INCLUDE_RE = /\{%\s*include\s+swisschess-resultate\.html\s+([^%]*)%\}/
 USER_AGENT = "Mozilla/5.0 (compatible; tabellen-script)"
+CLUB = "St. Gallen"
 
 Team = Struct.new(:wettbewerb, :jahr, :nummer, :liga, :gruppe, keyword_init: true) do
-  def name = "St. Gallen #{nummer}"
-  def label = "#{wettbewerb.upcase} #{jahr} #{name}"
+  def name = "#{CLUB} #{nummer}"
+  def saison = "#{wettbewerb.upcase} #{jahr}"
+  def label = "#{saison} #{name}"
   def url = "https://swisschess.ch/de/t/#{wettbewerb}/#{jahr}/#{liga}/#{gruppe}"
   def datei = File.join(ROOT, "_data", "tabellen", wettbewerb, jahr.to_s, "sg#{nummer}.yml")
 end
@@ -238,8 +240,8 @@ end
 
 # The commit message for updated tables: "Zwischentabellen: SGM 2027 St. Gallen 1, 2; SMM 2026 St. Gallen 3".
 def commit_titel(teams)
-  saisons = teams.sort_by { |t| [t.wettbewerb, t.jahr, t.nummer] }.chunk_while { |a, b| [a.wettbewerb, a.jahr] == [b.wettbewerb, b.jahr] }
-  "Zwischentabellen: " + saisons.map { |ts| "#{ts[0].wettbewerb.upcase} #{ts[0].jahr} St. Gallen #{ts.map(&:nummer).join(", ")}" }.join("; ")
+  saisons = teams.sort_by { |t| [t.wettbewerb, t.jahr, t.nummer] }.chunk_while { |a, b| a.saison == b.saison }
+  "Zwischentabellen: " + saisons.map { |ts| "#{ts[0].saison} #{CLUB} #{ts.map(&:nummer).join(", ")}" }.join("; ")
 end
 
 # The warning that the team's page shows a later Runde than swisschess has results for; nil if not.
@@ -310,7 +312,7 @@ def main(argv)
     abort "script/tabellen: #{e.message}"
   end
 
-  fehler = 0
+  andere_fehler = 0
   saison_fehler = 0
   bericht = { aenderungen: [], teams: [], hinweise: [], fehler: [] }
   melden = lambda do |zeile|
@@ -326,7 +328,7 @@ def main(argv)
     states[team.wettbewerb] ||= state
   rescue *fangen => e
     melden.("#{team.label}: FEHLER: #{e.message}")
-    fehler += 1
+    andere_fehler += 1
   end
 
   # A season swisschess already lists but that has no pages here: its tables cannot be updated.
@@ -340,14 +342,14 @@ def main(argv)
     end
   rescue *fangen => e
     melden.("#{wettbewerb.upcase}: FEHLER: Saisonliste nicht lesbar: #{e.message}")
-    fehler += 1
+    andere_fehler += 1
   end
 
   if bericht_datei
     titel = bericht[:teams].empty? ? nil : commit_titel(bericht[:teams])
     File.write(bericht_datei, JSON.pretty_generate(titel: titel, **bericht.except(:teams)) + "\n")
   end
-  exit_status(saison_fehler, fehler)
+  exit_status(saison_fehler, andere_fehler)
 end
 
 exit(main(ARGV.dup)) if $PROGRAM_NAME == __FILE__

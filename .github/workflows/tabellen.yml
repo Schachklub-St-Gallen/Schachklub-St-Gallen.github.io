@@ -8,8 +8,9 @@
 # - A PR opened with GITHUB_TOKEN does not trigger the CI workflow, so this one runs script/check and
 #   script/ueberlauf itself before pushing. If they fail, nothing is pushed and the run is red.
 # - A FEHLER opens the issue named in ISSUE (or updates its body) and makes the run red; the next
-#   fully successful run closes it. Only missing Saisons (exit 2) still push the PR with the other
-#   tables; any other FEHLER (exit 1) pushes nothing. HINWEIS lines go into the PR body only.
+#   fully successful run closes it. When only Saisons are missing (script/tabellen's exit status says
+#   so), the PR with the other tables is still pushed; any other FEHLER pushes nothing. HINWEIS lines
+#   go into the PR body only.
 # - The master ruleset requires extra approval for unattributed changes; whether commits by
 #   github-actions[bot] count as such is checked on the first bot PR and noted here.
 name: Zwischentabellen
@@ -46,7 +47,7 @@ jobs:
           script/tabellen --bericht "$RUNNER_TEMP/bericht.json" 2>&1 | tee "$RUNNER_TEMP/tabellen.log"
           status=${PIPESTATUS[0]}
           echo "status=$status" >> "$GITHUB_OUTPUT"
-          # 0: success, 2: only missing Saisons (the other tables are updated), else: any other failure.
+          # Exit status: see script/tabellen's header. A PR only after 0 or 2 (only Saisons missing).
           if [ "$status" = 0 ] || [ "$status" = 2 ]; then
             [ -n "$(git status --porcelain -- _data/tabellen)" ] && changed=true || changed=false
             echo "changed=$changed" >> "$GITHUB_OUTPUT"
@@ -61,7 +62,7 @@ jobs:
             echo
             if [ "${{ steps.tabellen.outputs.status }}" = 2 ]; then
               echo "swisschess.ch führt eine Saison, die hier noch fehlt. Sie mit dem Skill \`saison-anlegen\` anlegen;"
-              echo "die übrigen Zwischentabellen aktualisiert der Workflow weiterhin (Änderungen im PR vom Branch \`$BRANCH\`)."
+              echo "die übrigen Zwischentabellen aktualisiert der Workflow weiterhin (PR vom Branch \`$BRANCH\`, sobald sie sich ändern und \`script/check\` grün ist)."
             else
               echo "Keine Zwischentabellen aktualisiert. Die Meldung nennt, was nicht stimmt (siehe Kopf von \`script/tabellen\`)."
             fi
