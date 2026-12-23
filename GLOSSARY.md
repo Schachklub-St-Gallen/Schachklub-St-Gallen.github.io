@@ -20,6 +20,10 @@ _Avoid_: Gruppenmeisterschaft
 One edition of the **SMM** or **SGM**, named by the calendar year it ends in. SGM 2026 is played from November 2025 to March 2026.
 _Avoid_: naming an SGM season by the year it starts in, "2025/26"
 
+**aktuelle Saison**:
+The newest **Saison** of the **SMM** or **SGM** that has a published **Rundenbericht**, from any **Mannschaft**. It stays the aktuelle Saison until the next one has its first.
+_Avoid_: laufende Saison for a Saison whose last **Runde** has been played
+
 **Mannschaft**:
 One of the club's teams in a **Saison**, named "St. Gallen 1", "St. Gallen 2" and so on.
 _Avoid_: Team (in page text)

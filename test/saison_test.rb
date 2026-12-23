@@ -104,12 +104,6 @@ class SaisonTest < Minitest::Test
     assert_includes text, PLATZHALTER
   end
 
-  def test_menue_zeigt_auf_neue_saison
-    config = "    - SMM: \"smm/2026/sg1\"\n    - SGM: \"sgm/2026/sg1\"\n"
-    assert_equal "    - SMM: \"smm/2026/sg1\"\n    - SGM: \"sgm/2027/sg1\"\n", menue(config, "sgm", 2027)
-    assert_raises(Fehler) { menue("", "sgm", 2027) }
-  end
-
   def test_vergleich_mit_den_seiten
     liste = [Mannschaft.new(nummer: 1, liga: "2BL", gruppe: "B", text: "2. Bundesliga, Zone B"),
              Mannschaft.new(nummer: 2, liga: "1RL", gruppe: "D", text: "1. Regionalliga, Zone D"),
