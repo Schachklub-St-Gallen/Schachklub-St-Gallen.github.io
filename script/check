@@ -7,7 +7,7 @@
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
 # Also runs the tests in test/ (script/tabellen against recorded swisschess pages, the image check,
-# the Rundenbericht check, script/rangliste, docx-zu-markdown, script/screenshot, script/ueberlauf,
+# the Rundenbericht and aktuelle Saison checks, script/rangliste, docx-zu-markdown, script/screenshot, script/ueberlauf,
 # script/pr's issue check, script/tabellen-ergebnis, script/tabellen-texte, script/tabellen-github,
 # the steps of the Zwischentabellen workflow, script/lint; the workflow's test needs jq),
 # four files at a time; it prints one line per file, and the whole output of a failed one,
@@ -16,6 +16,7 @@
 # checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML,
 # that no tracked file links to the old adapter.swisschess.ch host,
 # that every Rundenbericht adds up and is on its Mannschaft page (script/lib/rundenberichte.rb),
+# that the menu and the info page link the aktuelle Saison (script/lib/aktuelle_saison.rb),
 # and that the built site has no escaped link targets or raw source in meta descriptions.
 # Last, after the link check, it checks that no Mannschaft page still names its Teamcaptain as
 # TEAMCAPTAIN (script/saison's placeholder).
@@ -87,6 +88,7 @@ fi
 
 ruby script/lib/bilder.rb
 ruby script/lib/rundenberichte.rb
+ruby script/lib/aktuelle_saison.rb
 
 if (( ruby_major < 4 )); then proofer_major=4 proofer_req="~> 4.4"; else proofer_major=5 proofer_req="~> 5.0"; fi
 
