@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Build the site into _site and check its links as CI does (.github/workflows/ci.yml).
 #   script/check                           build, then check internal links
-#   script/check --skip-build              check internal links of the existing _site (CI on every push,
-#                                          after its own build)
+#   script/check --skip-build              check internal links of the existing _site (CI on every PR
+#                                          and push to master, after its own build)
 #   script/check --external                build, then also check external links
 #   script/check --external --skip-build   check external links of the existing _site (weekly workflow,
 #                                          .github/workflows/external-links.yml)
 # Also runs the tests in test/ (script/tabellen against recorded swisschess pages, the image check,
 # the Rundenbericht check, script/rangliste, docx-zu-markdown, script/screenshot, script/ueberlauf,
 # script/pr's issue check, script/tabellen-ergebnis, script/tabellen-texte, script/tabellen-github,
-# the steps of the Zwischentabellen workflow, script/lint), four files at a time; it prints one line
-# per file, and the whole output of a failed one,
+# the steps of the Zwischentabellen workflow, script/lint; the workflow's test needs jq),
+# four files at a time; it prints one line per file, and the whole output of a failed one,
 # lints the workflows and bash scripts with script/lint when actionlint and shellcheck are installed
-# (brew install actionlint shellcheck; CI's jobs always run it),
+# (brew install actionlint shellcheck; the jobs in ci.yml always run it),
 # checks that every skill's front matter (.claude/skills/*/SKILL.md) parses as YAML,
 # that no tracked file links to the old adapter.swisschess.ch host,
 # that every Rundenbericht adds up and is on its Mannschaft page (script/lib/rundenberichte.rb),
@@ -20,7 +20,8 @@
 # Last, after the link check, it checks that no Mannschaft page still names its Teamcaptain as
 # TEAMCAPTAIN (script/saison's placeholder).
 # --external also checks that every swisschess.ch group link reaches its group without a redirect.
-# Exits non-zero on the first failure; on success it ends with one summary line.
+# Exits non-zero on the first failure, but runs all test files before it stops for a failed one;
+# on success it ends with one summary line.
 # BASEURL sets the site's baseurl (CI passes the GitHub Pages base path; empty locally).
 # Every image in assets/img must be free of GPS data (in JPEG, PNG and WebP EXIF) and at most 1 MB
 # (script/lib/bilder.rb checks it, script/foto makes it so).

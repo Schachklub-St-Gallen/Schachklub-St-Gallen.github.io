@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
 # Tests how the steps of the Zwischentabellen workflow (.github/workflows/tabellen.yml) fit together: runs
-# their run: blocks and if: conditions as on master, in a throwaway repo with a bare origin. script/tabellen,
-# script/check and script/ueberlauf are stubs, gh is a fake that keeps the open issue and records every
-# call; script/tabellen-ergebnis, -texte and -github are the real ones. Not covered: the uses: steps, env:
-# (BRANCH and ISSUE of a run from another branch) and whether GitHub grants the permissions.
+# their run: blocks (with the workflow's shell:) and if: conditions as on master, in a throwaway repo with
+# a bare origin. script/tabellen, script/check and script/ueberlauf are stubs, gh is a fake that keeps the
+# open issue and records every call; script/tabellen-ergebnis, -texte and -github are the real ones. Not
+# covered: the uses: steps, env: (BRANCH and ISSUE of a run from another branch) and whether GitHub grants
+# the permissions.
 # Needs jq. Run: ruby test/tabellen_workflow_test.rb (script/check runs it).
 
 require "minitest/autorun"
@@ -18,7 +19,10 @@ class TabellenWorkflowTest < Minitest::Test
   parallelize_me!
 
   ROOT = File.expand_path("..", __dir__)
-  STEPS = YAML.safe_load(File.read(File.join(ROOT, ".github/workflows/tabellen.yml")))["jobs"]["update"]["steps"]
+  WORKFLOW = YAML.safe_load(File.read(File.join(ROOT, ".github/workflows/tabellen.yml")))
+  STEPS = WORKFLOW["jobs"]["update"]["steps"]
+  # The command Actions runs for a shell: value; without one, bash gets no pipefail.
+  SHELLS = { nil => %w[bash -e], "bash" => %w[bash --noprofile --norc -eo pipefail] }.freeze
   ISSUE = "Zwischentabellen: Aktualisierung fehlgeschlagen"
   BRANCH = "tabellen/automatisch"
   AENDERUNG = "SGM 2027 St. Gallen 1: 2 → 3 Runden gespielt, Rang 4 → 2"
@@ -117,7 +121,7 @@ class TabellenWorkflowTest < Minitest::Test
       end
       ausgabe = File.join(tmp, "output")
       File.write(ausgabe, "")
-      _, status = Open3.capture2e(env.merge("GITHUB_OUTPUT" => ausgabe), "bash", "--noprofile", "--norc", "-eo", "pipefail", "-c",
+      _, status = Open3.capture2e(env.merge("GITHUB_OUTPUT" => ausgabe), *shell(step), "-c",
                                   einsetzen(step["run"], outcome, outputs), chdir: repo)
       if id
         outcome[id] = status.success? ? "success" : "failure"
@@ -126,6 +130,10 @@ class TabellenWorkflowTest < Minitest::Test
       rot ||= !status.success? && !step["continue-on-error"]
     end
     rot
+  end
+
+  def shell(step)
+    SHELLS.fetch(step["shell"] || WORKFLOW.dig("jobs", "update", "defaults", "run", "shell") || WORKFLOW.dig("defaults", "run", "shell"))
   end
 
   AUSDRUCK = /steps\.(\w+)\.(?:outcome|outputs\.(\w+))/
