@@ -3,7 +3,8 @@
 # Checks that the menu and the info page link the aktuelle Saison (GLOSSARY.md) of the SMM and the SGM,
 # the newest one with a Rundenbericht (_includes/<smm|sgm>/<jahr>/sgN/bericht-r*.md, of any Mannschaft):
 #   - the menu entry in _config.yml:              - SMM: "smm/<jahr>/sg1"
-#   - every Teamcaptain link in info/index.md:    [St. Gallen N](../smm/<jahr>/sgN)
+#   - every link to a Mannschaft page in info/index.md (the Teamcaptain lists), however it is written:
+#     ../smm/<jahr>/sgN, /smm/<jahr>/sgN/, a full URL
 # A missing menu entry or a list without links is a problem too. The names of the Teamcaptains are not
 # checked. A competition without any Rundenbericht is skipped.
 #   ruby script/lib/aktuelle_saison.rb   prints each problem and exits 1, or exits 0 (script/check runs it)
@@ -24,7 +25,7 @@ module AktuelleSaison
       soll = jahr(wettbewerb, root) or next []
       name = wettbewerb.upcase
       { "_config.yml: Menüeintrag #{name}" => config.scan(/^\s*- #{name}: "#{wettbewerb}\/(\d+)\/sg1"\s*$/),
-        "info/index.md: Teamcaptains #{name}" => info.scan(/\]\(\.\.\/#{wettbewerb}\/(\d+)\/sg\d+\)/) }.filter_map do |ort, treffer|
+        "info/index.md: Teamcaptains #{name}" => info.scan(/\b#{wettbewerb}\/(\d+)\/sg\d+/) }.filter_map do |ort, treffer|
         jahre = treffer.flatten.map(&:to_i).uniq
         next if jahre == [soll]
 
