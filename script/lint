@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Lint the workflows and the bash scripts, as CI's lint job does:
+#   script/lint            everything below
+#   script/lint <datei>…   only these bash scripts, with shellcheck and the bash 3.2 / macOS check
+#   - actionlint checks .github/workflows (expressions, step ids and outputs, run: blocks through shellcheck)
+#   - shellcheck checks every bash script: script/* with a bash shebang and the sourced script/lib/*.sh
+#     (their first line is a "# shellcheck shell=bash" directive)
+#   - the bash scripts use nothing that breaks bash 3.2 or BSD tools on macOS (CODING_STANDARDS.md rule 6):
+#     ${x,,} / ${x^^}, declare -A, mapfile / readarray, mktemp --suffix, sed -i without an attached suffix
+#     (sed -i.bak works on both; macOS's sed -i '' breaks on Linux)
+# Needs actionlint and shellcheck (brew install actionlint shellcheck); script/check runs it when both
+# are installed. Exits 1 on any finding, 2 when a tool is missing.
+set -euo pipefail
+cd "$(dirname "$0")/.."  # relative <datei> paths are taken from the repo root
+
+for tool in actionlint shellcheck; do
+  command -v "$tool" > /dev/null || { echo "script/lint: $tool missing (brew install $tool)" >&2; exit 2; }
+done
+
+if [[ $# -gt 0 ]]; then
+  scripte=("$@")
+else
+  scripte=(script/lib/*.sh)
+  for f in script/*; do
+    if [[ -f "$f" && $(head -1 "$f") == *bash* ]]; then scripte+=("$f"); fi
+  done
+  actionlint
+fi
+# Each check reports all its findings; the run fails after both if either found any.
+fehler=0
+shellcheck "${scripte[@]}" || fehler=1
+
+# Bracketed letters keep these lines from matching themselves; comment lines are skipped.
+bash4_oder_gnu='[$][{][A-Za-z_][A-Za-z0-9_]*(,,?|\^\^?)[}]|(declare|local|typeset) -[a-zA-Z]*[A]'\
+'|(^|[^A-Za-z_-])(ma[p]file|rea[d]array)([[:space:]]|$)|mk[t]emp[^|;&]* --suffix'\
+'|(^|[^A-Za-z_-])s[e]d[^|;&]*[[:space:]]-[A-Za-z]*i([[:space:]]|$)'
+treffer=$(grep -nHE "$bash4_oder_gnu" "${scripte[@]}" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' || true)
+if [[ -n "$treffer" ]]; then
+  printf '%s\n' "$treffer"
+  echo "script/lint: these lines break on bash 3.2 or macOS (CODING_STANDARDS.md rule 6)" >&2
+  fehler=1
+fi
+exit "$fehler"

@@ -66,7 +66,7 @@ if $check; then
   found=""
   while IFS=$'\t' read -r number title text; do
     [[ -n "$number" ]] || continue
-    if printf '%s\n' "$named" | grep -Eq "#${number}([^0-9]|\$)"; then continue; fi
+    if grep -Eq "#${number}([^0-9]|\$)" <<< "$named"; then continue; fi
     # A path counts after the start, whitespace, a quote or an opening bracket, so a changed
     # index.html is not turniere/index.html. gh writes the text's newlines and tabs as \n and \t.
     words=" $title $text"

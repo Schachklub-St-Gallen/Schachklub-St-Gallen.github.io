@@ -27,17 +27,17 @@ jobs:
         run: script/ueberlauf --site _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
-  actionlint:
-    # Checks the workflows: expressions, step ids and outputs, and their run: blocks with shellcheck
-    # (preinstalled on the runner). script/check runs it too when actionlint is installed.
-    name: Lint workflows
+  lint:
+    # script/lint: the workflows with actionlint, the bash scripts with shellcheck (preinstalled on
+    # the runner) and for bash 3.2 and macOS. script/check runs it too when both tools are installed.
+    name: Lint workflows and scripts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check workflow files
+      - name: Lint workflows and scripts
         run: |
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12 "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP:$PATH" script/lint
   check-ruby4:
     # script/check takes a separate build path on Ruby 4 (the local Ruby); keep it working.
     name: Check on Ruby 4

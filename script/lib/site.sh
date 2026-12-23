@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Sourced by script/screenshot and script/ueberlauf.
 #   site_bauen   build the site into _site like script/serve (Jekyll 4, future posts included), its
 #                output on stderr; returns non-zero when the build fails

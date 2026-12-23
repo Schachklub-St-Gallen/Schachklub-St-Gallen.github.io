@@ -37,7 +37,7 @@ while [[ "${1:-}" == --* ]]; do
   esac
   shift 2
 done
-[[ "$breite" =~ ^[0-9]+$ ]] && (( breite >= 500 )) || usage
+[[ "$breite" =~ ^[0-9]+$ && "$breite" -ge 500 ]] || usage
 [[ $# == 2 ]] || usage
 seite=$1
 ziel=$2
@@ -77,6 +77,7 @@ trap '[[ -n "$server" ]] && { kill "$server" 2>/dev/null; wait "$server" 2>/dev/
 # height, a line "SEITE <breite>" if the page is wider than the frame, and a line
 # "BOX <nr> <voll> <sichtbar> <links> <rechts>" for each visible .results-table box that scrolls
 # sideways, <nr> counting the visible boxes from 1.
+# shellcheck disable=SC2016 # Python code: its $ and backticks are Python's
 python3 -I -c '
 import functools, http.server, sys
 site, portdatei = sys.argv[1], sys.argv[2]
