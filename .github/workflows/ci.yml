@@ -1,7 +1,10 @@
 name: Beautiful Jekyll CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
 env:
-  ACTIONLINT_VERSION: 1.7.12
+  LINT_REQUIRED: 'true' # test/lint_test.rb fails instead of skipping when actionlint or shellcheck is missing
 jobs:
   build:
     name: Build Jekyll
@@ -22,11 +25,7 @@ jobs:
         env:
           JEKYLL_ENV: production
         run: bundle exec appraisal jekyll build --future --config _config_ci.yml,_config.yml
-      - name: Install actionlint
-        # With it (shellcheck is preinstalled), script/check runs script/lint and test/lint_test.rb.
-        run: |
-          bash <(curl -sSfL "https://raw.githubusercontent.com/rhysd/actionlint/v$ACTIONLINT_VERSION/scripts/download-actionlint.bash") "$ACTIONLINT_VERSION" "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/actionlint # script/check then lints too
       - name: Check internal links
         run: script/check --skip-build
       - name: Check that no Rangliste scrolls sideways
@@ -41,10 +40,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/actionlint
       - name: Lint workflows and scripts
-        run: |
-          bash <(curl -sSfL "https://raw.githubusercontent.com/rhysd/actionlint/v$ACTIONLINT_VERSION/scripts/download-actionlint.bash") "$ACTIONLINT_VERSION" "$RUNNER_TEMP"
-          PATH="$RUNNER_TEMP:$PATH" script/lint
+        run: script/lint
   check-ruby4:
     # script/check takes a separate build path on Ruby 4 (the local Ruby); keep it working.
     name: Check on Ruby 4
@@ -54,5 +52,6 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '4.0'
+      - uses: ./.github/actions/actionlint
       - name: Build site and check internal links
         run: script/check

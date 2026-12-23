@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # Tests for script/lint's bash 3.2 / macOS check (CODING_STANDARDS.md rule 6), on scripts written here.
-# Needs shellcheck and actionlint, like script/lint; skipped without them.
+# Needs shellcheck and actionlint, like script/lint; without them it is skipped, or fails when
+# LINT_REQUIRED is set (.github/workflows/ci.yml).
 # Run: ruby test/lint_test.rb (script/check runs it).
 
 require "minitest/autorun"
@@ -13,7 +14,9 @@ class LintTest < Minitest::Test
 
   def setup
     %w[actionlint shellcheck].each do |tool|
-      skip "#{tool} fehlt" unless system("command -v #{tool} > /dev/null", exception: false)
+      next if system("command -v #{tool} > /dev/null", exception: false)
+
+      ENV["LINT_REQUIRED"] ? flunk("#{tool} fehlt") : skip("#{tool} fehlt")
     end
   end
 
