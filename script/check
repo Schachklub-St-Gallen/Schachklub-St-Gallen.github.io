@@ -58,6 +58,7 @@ run_test() {
 export -f run_test
 test_files=(test/*_test.rb test/*_test.py)
 tests=${#test_files[@]}
+# shellcheck disable=SC2016 # the inner bash expands $1; shellcheck before 0.12 reports it
 printf '%s\n' "${test_files[@]}" | xargs -n 1 -P 4 bash -c 'run_test "$1"' _
 
 if command -v actionlint > /dev/null && command -v shellcheck > /dev/null; then
