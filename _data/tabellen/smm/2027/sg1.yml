@@ -1,0 +1,73 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2027/NLB/O
+schluss: false
+gespielt: 0
+teams:
+  - rang: 1
+    club: "Baden-Brugg 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Bodan 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Entlebuch 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Mendrisio 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Nimzowitsch 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Réti 2"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "St. Gallen 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Tribschen 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Winterthur 2"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Wollishofen 2"
+    mp: 0
+    ep: 0
+runden:
+  - runde: 1
+    von: 2027-03-14
+    bis: 2027-03-14
+  - runde: 2
+    von: 2027-04-18
+    bis: 2027-04-18
+  - runde: 3
+    von: 2027-05-23
+    bis: 2027-05-23
+  - runde: 4
+    von: 2027-06-13
+    bis: 2027-06-13
+  - runde: 5
+    von: 2027-06-27
+    bis: 2027-06-27
+  - runde: 6
+    von: 2027-08-22
+    bis: 2027-08-22
+  - runde: 7
+    von: 2027-09-12
+    bis: 2027-09-12
+  - runde: 8
+    von: 2027-10-02
+    bis: 2027-10-02
+  - runde: 9
+    von: 2027-10-03
+    bis: 2027-10-03

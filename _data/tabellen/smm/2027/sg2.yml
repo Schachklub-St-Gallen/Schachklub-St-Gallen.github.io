@@ -1,0 +1,59 @@
+# Generiert von script/tabellen. Nicht von Hand bearbeiten.
+quelle: https://swisschess.ch/de/t/smm/2027/1/O
+schluss: false
+gespielt: 0
+teams:
+  - rang: 1
+    club: "Engadin 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Glarus 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Pfäffikon 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "St. Gallen 2"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Stäfa 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Triesen 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Uzwil 1"
+    mp: 0
+    ep: 0
+  - rang: 1
+    club: "Winterthur 3"
+    mp: 0
+    ep: 0
+runden:
+  - runde: 1
+    von: 2027-03-08
+    bis: 2027-03-13
+  - runde: 2
+    von: 2027-04-12
+    bis: 2027-04-17
+  - runde: 3
+    von: 2027-05-17
+    bis: 2027-05-22
+  - runde: 4
+    von: 2027-06-07
+    bis: 2027-06-12
+  - runde: 5
+    von: 2027-06-21
+    bis: 2027-06-26
+  - runde: 6
+    von: 2027-08-16
+    bis: 2027-08-21
+  - runde: 7
+    von: 2027-09-06
+    bis: 2027-09-11
