@@ -90,7 +90,8 @@ class TabellenTest < Minitest::Test
   def test_yaml_nennt_die_runden
     t = team("sgm", 2027, 1)
     tabelle = auswerten(seite("sgm-laufend"), t)
-    daten = YAML.safe_load(yaml(t, tabelle[:ranking], tabelle[:schluss], tabelle[:termine]), permitted_classes: [Date])
+    daten = YAML.safe_load(yaml(t, tabelle), permitted_classes: [Date])
+    assert_equal 2, daten["gespielt"]
     assert_equal 7, daten["runden"].size
     assert_equal({ "runde" => 2, "von" => Date.new(2026, 11, 21), "bis" => Date.new(2026, 11, 21) }, daten["runden"][1])
     assert_equal 8, daten["teams"].size
@@ -144,6 +145,59 @@ class TabellenTest < Minitest::Test
     assert_nil rueckstand_hinweis(t, 3, 3)
     assert_nil rueckstand_hinweis(t, 3, 2)
     assert_nil rueckstand_hinweis(t, 0, 0)
+  end
+
+  def test_exit_status_unterscheidet_fehlende_saisons
+    assert_equal 0, exit_status(0, 0)
+    assert_equal 2, exit_status(1, 0), "nur fehlende Saisons: die übrigen Tabellen sind aktuell"
+    assert_equal 2, exit_status(3, 0)
+    assert_equal 1, exit_status(0, 1)
+    assert_equal 1, exit_status(2, 1), "ein anderer FEHLER überwiegt eine fehlende Saison"
+  end
+
+  # The table of St. Gallen 1 after the 2. of 7 Runden of the recorded SGM group, and that table
+  # changed: gespielt, St. Gallen 1's rank and the Schlusstabelle flag replaced.
+  def sgm_tabelle(gespielt: 2, rang: nil, schluss: false)
+    tabelle = auswerten(seite("sgm-laufend"), team("sgm", 2027, 1))
+    ranking = tabelle[:ranking].map { |t| t["name"] == "St. Gallen 1" && rang ? t.merge("rank" => rang) : t }
+    tabelle.merge(gespielt: gespielt, ranking: ranking, schluss: schluss)
+  end
+
+  def test_aenderung_nennt_runden_und_rang_vorher_und_nachher
+    t = team("sgm", 2027, 1)
+    alt = yaml(t, sgm_tabelle(gespielt: 2, rang: 4))
+    assert_equal "SGM 2027 St. Gallen 1: 2 → 3 Runden gespielt, Rang 4 → 2", aenderung(t, alt, sgm_tabelle(gespielt: 3, rang: 2))
+  end
+
+  def test_aenderung_ohne_wechsel_nennt_den_stand
+    t = team("sgm", 2027, 1)
+    alt = yaml(t, sgm_tabelle(gespielt: 3, rang: 2))
+    assert_equal "SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 2", aenderung(t, alt, sgm_tabelle(gespielt: 3, rang: 2))
+  end
+
+  def test_aenderung_der_schlusstabelle
+    t = team("sgm", 2027, 1)
+    alt = yaml(t, sgm_tabelle(gespielt: 6, rang: 3))
+    assert_equal "SGM 2027 St. Gallen 1: 6 → 7 Runden gespielt, Rang 3 → 1, Schlusstabelle",
+                 aenderung(t, alt, sgm_tabelle(gespielt: 7, rang: 1, schluss: true))
+  end
+
+  def test_aenderung_einer_alten_tabelle_ohne_gespielt
+    # Tables written before script/tabellen recorded gespielt.
+    t = team("sgm", 2027, 1)
+    alt = yaml(t, sgm_tabelle(rang: 4)).sub(/^gespielt: .*\n/, "")
+    assert_equal "SGM 2027 St. Gallen 1: 3 Runden gespielt, Rang 4 → 2", aenderung(t, alt, sgm_tabelle(gespielt: 3, rang: 2))
+  end
+
+  def test_aenderung_einer_neuen_tabelle
+    t = team("sgm", 2027, 1)
+    assert_equal "SGM 2027 St. Gallen 1: neu, 0 Runden gespielt, Rang 1", aenderung(t, nil, sgm_tabelle(gespielt: 0, rang: 1))
+  end
+
+  def test_commit_titel_fasst_die_mannschaften_einer_saison_zusammen
+    teams = [team("smm", 2026, 3), team("sgm", 2027, 2), team("sgm", 2027, 1), team("sgm", 2026, 4)]
+    assert_equal "Zwischentabellen: SGM 2026 St. Gallen 4; SGM 2027 St. Gallen 1, 2; SMM 2026 St. Gallen 3",
+                 commit_titel(teams)
   end
 
   def test_halbe_punkte_bleiben_zahlen

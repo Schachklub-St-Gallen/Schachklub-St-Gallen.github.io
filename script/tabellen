@@ -3,13 +3,22 @@
 
 # Fetch the Zwischentabellen of the club's SMM and SGM teams from swisschess.ch into
 # _data/tabellen/<wettbewerb>/<jahr>/sg<N>.yml, which _includes/tabelle.html renders.
-# Each file holds quelle (the group URL), schluss, teams (rang, club, mp, ep) and runden: the team's
-# Spielplan dates, one entry per Runde in order, as {runde, von, bis}, from the team's own pairing, so a
-# Nachholspiel has its own date. A Runde with a fixed day has von == bis (SGM, the upper SMM leagues);
+# Each file holds quelle (the group URL), schluss, gespielt (the Runden with results), teams (rang,
+# club, mp, ep) and runden: the team's Spielplan dates, one entry per Runde in order, as {runde, von,
+# bis}, from the team's own pairing, so a Nachholspiel has its own date. A Runde with a fixed day has von == bis (SGM, the upper SMM leagues);
 # otherwise it is the week the match is played in. In a Runde the team is spielfrei, von and bis
 # span the dates of the group's pairings.
 #   script/tabellen          update every table that is not yet a Schlusstabelle (schluss: true)
 #   script/tabellen --alle   update every table, Schlusstabellen included
+#   script/tabellen --bericht <datei>
+#                            also write a JSON report of the run to <datei>, for the Zwischentabellen workflow
+#                            (.github/workflows/tabellen.yml):
+#                              titel        commit message naming the updated teams, null if none changed
+#                              aenderungen  one line per changed table: "SGM 2027 St. Gallen 1: 2 → 3 Runden
+#                                           gespielt, Rang 4 → 2" (", Schlusstabelle"; "neu, " for a new one)
+#                              hinweise     the HINWEIS lines
+#                              fehler       the FEHLER lines
+#                            It is not written when the team pages cannot be read (exit 1, see below).
 #
 # The team pages are the source of truth: each {smm,sgm}/<jahr>/sg<N>/index.md links its group
 # with {% include swisschess-resultate.html wettbewerb=... jahr=... liga=... gruppe=... %}.
@@ -44,12 +53,18 @@
 # (a _includes/<wettbewerb>/<jahr>/sg<N>/bericht-r<runde>.md beyond the rounds played): its table is
 # then behind the page and must be updated once swisschess has the results.
 #
-# Exits non-zero if any table could not be updated or a season is missing.
+# Exit status (exit_status below):
+#   0  every table updated
+#   2  only seasons are missing: every FEHLER is a missing season, every other table was updated
+#   1  any other FEHLER (a table or the season list could not be read), a team page without its
+#      swisschess-resultate.html include, or a usage error
 
 require "fileutils"
 require "json"
 require "net/http"
 require "uri"
+require "yaml"
+require "date"
 
 ROOT = File.expand_path("..", __dir__)
 WETTBEWERBE = %w[smm sgm].freeze
@@ -172,14 +187,15 @@ def datum?(play_date)
   play_date.is_a?(Hash) && [play_date["start"], play_date["end"]].all? { |t| t.to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) }
 end
 
-def yaml(team, ranking, schluss, termine)
-  zeilen = ranking.map do |t|
+def yaml(team, tabelle)
+  zeilen = tabelle[:ranking].map do |t|
     "  - rang: #{t["rank"]}\n    club: #{t["name"].to_json}\n    mp: #{zahl(t["team_points"])}\n    ep: #{zahl(t["player_points"])}\n"
   end
-  zeilen_termine = termine.map { |r| "  - runde: #{r[:runde]}\n    von: #{r[:von]}\n    bis: #{r[:bis]}\n" }
+  zeilen_termine = tabelle[:termine].map { |r| "  - runde: #{r[:runde]}\n    von: #{r[:von]}\n    bis: #{r[:bis]}\n" }
   "# Generiert von script/tabellen. Nicht von Hand bearbeiten.\n" \
     "quelle: #{team.url}\n" \
-    "schluss: #{schluss}\n" \
+    "schluss: #{tabelle[:schluss]}\n" \
+    "gespielt: #{tabelle[:gespielt]}\n" \
     "teams:\n#{zeilen.join}" \
     "runden:\n#{zeilen_termine.join}"
 end
@@ -208,6 +224,24 @@ def auswerten(state, team)
   }
 end
 
+# What changed in the team's table, for the bot PR's body: "SGM 2027 St. Gallen 1: 2 → 3 Runden gespielt,
+# Rang 4 → 2", from the old file's text alt (nil for a new table) and the new table. A value that did not
+# change, or that the old file does not hold (gespielt before it was recorded), appears once.
+def aenderung(team, alt, tabelle)
+  vorher = alt ? YAML.safe_load(alt, permitted_classes: [Date]) : {}
+  rang_vorher = vorher.fetch("teams", []).find { |t| t["club"] == team.name }&.fetch("rang")
+  rang = tabelle[:ranking].find { |t| t["name"] == team.name }["rank"]
+  wechsel = ->(von, nach) { von.nil? || von == nach ? nach.to_s : "#{von} → #{nach}" }
+  "#{team.label}: #{alt ? "" : "neu, "}#{wechsel.(vorher["gespielt"], tabelle[:gespielt])} Runden gespielt, " \
+    "Rang #{wechsel.(rang_vorher, rang)}#{tabelle[:schluss] ? ", Schlusstabelle" : ""}"
+end
+
+# The commit message for updated tables: "Zwischentabellen: SGM 2027 St. Gallen 1, 2; SMM 2026 St. Gallen 3".
+def commit_titel(teams)
+  saisons = teams.sort_by { |t| [t.wettbewerb, t.jahr, t.nummer] }.chunk_while { |a, b| [a.wettbewerb, a.jahr] == [b.wettbewerb, b.jahr] }
+  "Zwischentabellen: " + saisons.map { |ts| "#{ts[0].wettbewerb.upcase} #{ts[0].jahr} St. Gallen #{ts.map(&:nummer).join(", ")}" }.join("; ")
+end
+
 # The warning that the team's page shows a later Runde than swisschess has results for; nil if not.
 def rueckstand_hinweis(team, gespielt, runde)
   return nil unless runde > gespielt
@@ -216,13 +250,16 @@ def rueckstand_hinweis(team, gespielt, runde)
     "Zwischentabelle veraltet, script/tabellen nochmals laufen lassen, sobald swisschess die Resultate hat"
 end
 
-def aktualisieren(team)
+# Updates the team's table; returns the group page's state, and for a changed table its line for the report.
+def aktualisieren(team, bericht)
   state = nuxt_state(holen(team.url), team.url)
   tabelle = auswerten(state, team)
-  inhalt = yaml(team, tabelle[:ranking], tabelle[:schluss], tabelle[:termine])
+  inhalt = yaml(team, tabelle)
   alt = File.exist?(team.datei) ? File.read(team.datei) : nil
   status = if alt == inhalt then "unverändert"
            else
+             bericht[:aenderungen] << aenderung(team, alt, tabelle)
+             bericht[:teams] << team
              FileUtils.mkdir_p(File.dirname(team.datei))
              File.write(team.datei, inhalt)
              alt ? "aktualisiert" : "neu"
@@ -230,7 +267,10 @@ def aktualisieren(team)
   puts "#{team.label}: #{status}, #{tabelle[:gespielt]}/#{tabelle[:runden]} Runden gespielt" \
        "#{tabelle[:schluss] ? ", Schlusstabelle" : ""}"
   hinweis = rueckstand_hinweis(team, tabelle[:gespielt], veroeffentlichte_runde(team))
-  puts hinweis if hinweis
+  if hinweis
+    puts hinweis
+    bericht[:hinweise] << hinweis
+  end
   state
 end
 
@@ -249,9 +289,20 @@ def fehlende_saisons(wettbewerb, state, url, neueste)
   end
 end
 
+USAGE = "usage: script/tabellen [--alle] [--bericht <datei>]"
+NUR_SAISONS_FEHLEN = 2
+
+# The exit status for the given numbers of missing seasons and of other failures.
+def exit_status(saison_fehler, andere_fehler)
+  return 1 if andere_fehler.positive?
+
+  saison_fehler.positive? ? NUR_SAISONS_FEHLEN : 0
+end
+
 def main(argv)
   alle = argv.delete("--alle")
-  abort "usage: script/tabellen [--alle]" unless argv.empty?
+  bericht_datei = (i = argv.index("--bericht")) && argv.slice!(i, 2)[1]
+  abort USAGE unless argv.empty? && (i.nil? || bericht_datei)
 
   begin
     liste = teams
@@ -260,15 +311,21 @@ def main(argv)
   end
 
   fehler = 0
+  saison_fehler = 0
+  bericht = { aenderungen: [], teams: [], hinweise: [], fehler: [] }
+  melden = lambda do |zeile|
+    warn zeile
+    bericht[:fehler] << zeile
+  end
   states = {}
   fangen = [Fehler, JSON::ParserError, SocketError, Net::OpenTimeout, Net::ReadTimeout, SystemCallError]
   offen = alle ? liste : liste.reject { |t| schluss?(t.datei) }
   puts "Alle Tabellen sind Schlusstabellen." if offen.empty?
   offen.each do |team|
-    state = aktualisieren(team)
+    state = aktualisieren(team, bericht)
     states[team.wettbewerb] ||= state
   rescue *fangen => e
-    warn "#{team.label}: FEHLER: #{e.message}"
+    melden.("#{team.label}: FEHLER: #{e.message}")
     fehler += 1
   end
 
@@ -277,16 +334,20 @@ def main(argv)
     neueste = liste.select { |t| t.wettbewerb == wettbewerb }.max_by { |t| [t.jahr, -t.nummer] } or next
     state = states[wettbewerb] || nuxt_state(holen(neueste.url), neueste.url)
     fehlende_saisons(wettbewerb, state, neueste.url, neueste.jahr).each do |jahr|
-      warn "#{wettbewerb.upcase} #{jahr}: FEHLER: swisschess führt diese Saison, aber #{wettbewerb}/#{jahr}/ fehlt " \
-           "(Saison zuerst anlegen: Skill saison-anlegen, script/saison #{wettbewerb} #{jahr})"
-      fehler += 1
+      melden.("#{wettbewerb.upcase} #{jahr}: FEHLER: swisschess führt diese Saison, aber #{wettbewerb}/#{jahr}/ fehlt " \
+           "(Saison zuerst anlegen: Skill saison-anlegen, script/saison #{wettbewerb} #{jahr})")
+      saison_fehler += 1
     end
   rescue *fangen => e
-    warn "#{wettbewerb.upcase}: FEHLER: Saisonliste nicht lesbar: #{e.message}"
+    melden.("#{wettbewerb.upcase}: FEHLER: Saisonliste nicht lesbar: #{e.message}")
     fehler += 1
   end
 
-  fehler.zero? ? 0 : 1
+  if bericht_datei
+    titel = bericht[:teams].empty? ? nil : commit_titel(bericht[:teams])
+    File.write(bericht_datei, JSON.pretty_generate(titel: titel, **bericht.except(:teams)) + "\n")
+  end
+  exit_status(saison_fehler, fehler)
 end
 
 exit(main(ARGV.dup)) if $PROGRAM_NAME == __FILE__

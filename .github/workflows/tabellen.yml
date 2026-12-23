@@ -1,0 +1,134 @@
+# Updates the SMM and SGM Zwischentabellen (_data/tabellen) every day with script/tabellen, whose
+# header documents its exit status and its --bericht report. The manual route is the
+# tabellen-aktualisieren skill.
+#
+# - Changed tables go into one bot PR from the branch tabellen/automatisch, rebuilt from master and
+#   force-pushed every run; an open PR from it gets its title and body updated. A run with no change
+#   against master closes that PR and pushes nothing. Outside a Saison a run does nothing.
+# - A PR opened with GITHUB_TOKEN does not trigger the CI workflow, so this one runs script/check and
+#   script/ueberlauf itself before pushing. If they fail, nothing is pushed and the run is red.
+# - A FEHLER opens the issue named in ISSUE (or updates its body) and makes the run red; the next
+#   fully successful run closes it. Only missing Saisons (exit 2) still push the PR with the other
+#   tables; any other FEHLER (exit 1) pushes nothing. HINWEIS lines go into the PR body only.
+# - The master ruleset requires extra approval for unattributed changes; whether commits by
+#   github-actions[bot] count as such is checked on the first bot PR and noted here.
+name: Zwischentabellen
+on:
+  schedule:
+    - cron: '0 5 * * *' # daily 05:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: zwischentabellen
+env:
+  BRANCH: tabellen/automatisch
+  ISSUE: 'Zwischentabellen: Aktualisierung fehlgeschlagen'
+  PR_TITLE: Zwischentabellen aktualisieren
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  GH_REPO: ${{ github.repository }} # every gh call goes to this repo
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  update:
+    name: Update Zwischentabellen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - uses: ruby/setup-ruby@v1 # Ruby version from .ruby-version
+      - name: Fetch tables from swisschess.ch
+        id: tabellen
+        run: |
+          set +e
+          script/tabellen --bericht "$RUNNER_TEMP/bericht.json" 2>&1 | tee "$RUNNER_TEMP/tabellen.log"
+          status=${PIPESTATUS[0]}
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          # 0: success, 2: only missing Saisons (the other tables are updated), else: any other failure.
+          if [ "$status" = 0 ] || [ "$status" = 2 ]; then
+            [ -n "$(git status --porcelain -- _data/tabellen)" ] && changed=true || changed=false
+            echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open or update issue
+        id: issue
+        if: steps.tabellen.outputs.status != '0'
+        run: |
+          bericht=$RUNNER_TEMP/bericht.json
+          {
+            echo "> *Automatisch erstellt vom [Zwischentabellen]($RUN_URL)-Workflow-Lauf.*"
+            echo
+            if [ "${{ steps.tabellen.outputs.status }}" = 2 ]; then
+              echo "swisschess.ch führt eine Saison, die hier noch fehlt. Sie mit dem Skill \`saison-anlegen\` anlegen;"
+              echo "die übrigen Zwischentabellen aktualisiert der Workflow weiterhin (Änderungen im PR vom Branch \`$BRANCH\`)."
+            else
+              echo "Keine Zwischentabellen aktualisiert. Die Meldung nennt, was nicht stimmt (siehe Kopf von \`script/tabellen\`)."
+            fi
+            echo
+            echo '```'
+            if [ -f "$bericht" ]; then jq -r '.fehler[]' "$bericht"; else tail -c 20000 "$RUNNER_TEMP/tabellen.log"; fi
+            echo '```'
+          } > "$RUNNER_TEMP/issue.md"
+          number=$(gh issue list --state open --search "in:title \"$ISSUE\"" --json number,title \
+            --jq "map(select(.title == \"$ISSUE\"))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            url=$(gh issue create --title "$ISSUE" --body-file "$RUNNER_TEMP/issue.md" --label bug)
+            number=${url##*/}
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: Build site and check internal links
+        if: steps.tabellen.outputs.changed == 'true'
+        run: script/check
+      - name: Check that no Rangliste scrolls sideways
+        if: steps.tabellen.outputs.changed == 'true'
+        run: script/ueberlauf --site _site
+      - name: Push branch and open or update PR
+        if: steps.tabellen.outputs.changed == 'true'
+        run: |
+          bericht=$RUNNER_TEMP/bericht.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$BRANCH"
+          git add -- _data/tabellen
+          git commit --quiet -m "$(jq -r .titel "$bericht")"
+          git push --force origin "$BRANCH"
+          {
+            echo "> *Automatisch erstellt vom [Zwischentabellen]($RUN_URL)-Workflow-Lauf.*"
+            echo
+            if [ -n "${{ steps.issue.outputs.number }}" ]; then
+              echo "**Achtung: Lauf teilweise fehlgeschlagen, siehe #${{ steps.issue.outputs.number }}.**"
+              echo
+            fi
+            jq -r '.aenderungen[] | "- " + .' "$bericht"
+            if [ "$(jq '.hinweise | length' "$bericht")" != 0 ]; then
+              echo
+              jq -r '.hinweise[] | "- " + .' "$bericht"
+            fi
+          } > "$RUNNER_TEMP/pr.md"
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/pr.md"
+          else
+            gh pr create --base master --head "$BRANCH" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/pr.md"
+          fi
+      - name: Close PR when master is current
+        if: steps.tabellen.outputs.changed == 'false'
+        run: |
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr close "$number" --comment "> *Automatisch geschlossen: der [Zwischentabellen]($RUN_URL)-Workflow-Lauf findet keine Änderung gegenüber master mehr.*"
+          fi
+      - name: Close issue after a successful run
+        if: steps.tabellen.outputs.status == '0'
+        run: |
+          number=$(gh issue list --state open --search "in:title \"$ISSUE\"" --json number,title \
+            --jq "map(select(.title == \"$ISSUE\"))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue close "$number" --comment "> *Automatisch geschlossen: der [Zwischentabellen]($RUN_URL)-Workflow-Lauf aktualisiert alle Tabellen wieder.*"
+          fi
+      - name: Fail if script/tabellen failed
+        if: steps.tabellen.outputs.status != '0'
+        run: exit 1
