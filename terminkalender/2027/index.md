@@ -21,7 +21,7 @@ subtitle: Terminkalender 2027 (provisorisch)
 | <nobr>Mo 01.02</nobr> |           -            |      -      |                     (Winterferien, kein Klubbetrieb)                     |
 | <nobr>Sa 06.02</nobr> | <nobr>14:00 Uhr</nobr> |   divers    |      SGM (Wollishofen - SG1, Chur - SG2, Chur - SG3, SG4 - Triesen)      |
 | <nobr>Mo 08.02</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |             <span style="color:red">Chess960-Turnier</span>              |
-| <nobr>Mo 15.02</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |                            Freier Spieleabend                            |
+| <nobr>Mo 15.02</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |               <span style="color:red">Blitzturnier</span>                |
 | <nobr>Sa 20.02</nobr> | <nobr>14:00 Uhr</nobr> |   divers    | SGM (Zürich - SG1, SG2 - Rapperswil, Romanshorn - SG3, SG4 - Rapperswil) |
 | <nobr>Mo 22.02</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |                            Freier Spieleabend                            |
 
@@ -31,16 +31,16 @@ subtitle: Terminkalender 2027 (provisorisch)
 | --------------------- | :--------------------: | :---------: | :---------------------------------------------------------------: |
 | <nobr>Mo 01.03</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |                        Freier Spieleabend                         |
 | <nobr>Sa 06.03</nobr> | <nobr>14:00 Uhr</nobr> |   divers    | SGM (SG1 - Winterthur, Gonzen - SG2, SG3 - Chur, Wädenswil - SG4) |
-| <nobr>Mo 08.03</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |                         Freier Spieleabend                        |
+| <nobr>Mo 08.03</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |            <span style="color:red">Rapidturnier</span>            |
 | <nobr>Mo 15.03</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |        <span style="color:red">Mitgliederversammlung</span>       |
-| <nobr>Mo 22.03</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |            <span style="color:red">Rapidturnier</span>            |
+| <nobr>Mo 22.03</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |                         Freier Spieleabend                        |
 | <nobr>Mo 29.03</nobr> |           -            |      -      |                  (Ostermontag, kein Klubbetrieb)                  |
 
 ## April 2027
 
 | Datum                 |          Zeit          |     Ort     |                     Veranstaltung                     |
 | --------------------- | :--------------------: | :---------: | :---------------------------------------------------: |
-| <nobr>Mo 05.04</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |                  Freier Spieleabend                   |
+| <nobr>Mo 05.04</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |      <span style="color:red">Rapidturnier</span>      |
 | <nobr>Mo 12.04</nobr> |           -            |      -      |          (Frühlingsferien, kein Klubbetrieb)          |
 | <nobr>Mo 19.04</nobr> |           -            |      -      |          (Frühlingsferien, kein Klubbetrieb)          |
 | <nobr>Mo 26.04</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies | <span style="color:red">Klubmeisterschaft RD 1</span> |
