@@ -20,7 +20,7 @@ subtitle: Terminkalender 2027 (provisorisch)
 | --------------------- | :--------------------: | :---------: | :----------------------------------------------------------------------: |
 | <nobr>Mo 01.02</nobr> |           -            |      -      |                     (Winterferien, kein Klubbetrieb)                     |
 | <nobr>Sa 06.02</nobr> | <nobr>14:00 Uhr</nobr> |   divers    |      SGM (Wollishofen - SG1, Chur - SG2, Chur - SG3, SG4 - Triesen)      |
-| <nobr>Mo 08.02</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |             <span style="color:red">Chess960-Turnier</span>              |
+| <nobr>Mo 08.02</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |                            Freier Spieleabend                            |
 | <nobr>Mo 15.02</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |               <span style="color:red">Blitzturnier</span>                |
 | <nobr>Sa 20.02</nobr> | <nobr>14:00 Uhr</nobr> |   divers    | SGM (Zürich - SG1, SG2 - Rapperswil, Romanshorn - SG3, SG4 - Rapperswil) |
 | <nobr>Mo 22.02</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |                            Freier Spieleabend                            |
@@ -60,7 +60,7 @@ subtitle: Terminkalender 2027 (provisorisch)
 | Datum                 |          Zeit          |     Ort     |                Veranstaltung                |
 | --------------------- | :--------------------: | :---------: | :-----------------------------------------: |
 | <nobr>Mo 07.06</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |           Klubmeisterschaft RD 5            |
-| <nobr>Mo 14.06</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies | <span style="color:red">Blitzturnier</span> |
+| <nobr>Mo 14.06</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |             Freier Spieleabend              |
 | <nobr>Mo 21.06</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |             Freier Spieleabend              |
 | <nobr>Mo 28.06</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies |             Freier Spieleabend              |
 
