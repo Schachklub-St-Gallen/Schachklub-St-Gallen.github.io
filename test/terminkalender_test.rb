@@ -136,4 +136,22 @@ class TerminkalenderTest < Minitest::Test
   def test_terminkalender_ohne_termine
     assert_equal ["terminkalender/index.md: keine Termine gefunden («## <Monat> <Jahr>» mit Tabelle)"], januar([], [FREI])
   end
+
+  def test_zeile_ohne_lesbares_datum_faellt_auf
+    zeile = "| 18. Januar | 19:45 Uhr | Tschudiwies | Blitzturnier |"
+    assert_equal ["terminkalender/index.md: kein Datum wie «Mo 04.01» in «18. Januar | 19:45 Uhr | Tschudiwies | Blitzturnier»"], januar([FREI, zeile], [FREI])
+    assert_equal ["terminkalender/2027/index.md: kein Datum wie «Mo 04.01» in «18. Januar | 19:45 Uhr | Tschudiwies | Blitzturnier»"], januar([FREI], [FREI, zeile])
+  end
+
+  def test_schreibweise_der_echten_seiten
+    zeile = "| <nobr>Mo 11.01</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies | Freier Spieleabend |"
+    haupt = seite("Januar 2027" => [zeile])
+    assert_empty problems(haupt, 2027 => haupt.sub("## Januar", "### Januar"))
+    assert_equal ["terminkalender/2027/index.md: 11.01.2027: fehlt, Terminkalender «<nobr>Mo 11.01</nobr> | <nobr>19:45 Uhr</nobr> | Tschudiwies | Freier Spieleabend»"],
+                 problems(haupt, 2027 => seite("Januar 2027" => []))
+  end
+
+  def test_tabelle_unter_einer_anderen_ueberschrift_zaehlt_nicht
+    assert_empty problems(seite("Januar 2027" => [FREI], "Turniere" => [BLITZ]), 2027 => seite("Januar 2027" => [FREI]))
+  end
 end
