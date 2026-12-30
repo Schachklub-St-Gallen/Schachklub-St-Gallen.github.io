@@ -66,6 +66,22 @@ _Avoid_: Rapidmeisterschaft (that names a title tournament, such as the Mädchen
 The final ranking of a club tournament: every player's rank, round results, points and tiebreaks.
 _Avoid_: Schlusstabelle (that is a **Gruppe**'s final standings in the **SMM** or **SGM**)
 
+## Klubbetrieb
+
+**Klubbetrieb**:
+The club night on Mondays in the Klublokal. The calendars mark a Monday without one, on a public holiday or in the school holidays, as "kein Klubbetrieb".
+
+**Freier Spieleabend**:
+A **Klubbetrieb** evening without a tournament, talk or other event: members come and play as they like.
+
+**Terminkalender**:
+The running calendar page (`/terminkalender`) with the club's dates of the coming months. Every date on it is also in the **Jahreskalender** of its year.
+_Avoid_: Hauptterminkalender, aktueller Terminkalender
+
+**Jahreskalender**:
+The page with all of the club's dates of one year (`/terminkalender/<jahr>`), kept as an archive once the year is over. Next year's is marked "provisorisch".
+_Avoid_: Terminkalender <jahr> alone
+
 ## Berichte
 
 **Gastbericht**:

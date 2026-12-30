@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Terminkalender
-subtitle: Terminkalender 2026
+subtitle: Jahreskalender 2026
 ---
 
 ### Januar 2026

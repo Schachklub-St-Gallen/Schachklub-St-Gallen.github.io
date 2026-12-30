@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Terminkalender
-subtitle: Terminkalender 2027 (provisorisch)
+subtitle: Jahreskalender 2027 (provisorisch)
 ---
 
 ## Januar 2027

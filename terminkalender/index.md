@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Terminkalender
-subtitle: Aktueller Terminkalender
+subtitle: Kommende Monate
 ---
 
 ## Dezember 2026

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Terminkalender
-subtitle: Terminkalender 2025
+subtitle: Jahreskalender 2025
 ---
 
 ### Januar 2025
