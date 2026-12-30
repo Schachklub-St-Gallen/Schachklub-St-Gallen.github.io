@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Terminkalender
-subtitle: Terminkalender 2024
+subtitle: Jahreskalender 2024
 ---
 
 ### Januar 2024
